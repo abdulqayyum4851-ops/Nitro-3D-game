@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>NITRO RUSH 3D — Hardcore 10-Car Championship</title>
+<title>NITRO RUSH 3D — 10-Car Highway Championship</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body,#game{width:100%;height:100%;overflow:hidden}
@@ -12,17 +12,26 @@ canvas{display:block}
 button{color:#fff;background:#071b30e8;border:1px solid #55dfff;border-radius:12px;font-weight:900;cursor:pointer;transition:transform .08s,background .12s,box-shadow .12s}
 button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 #game{position:fixed;inset:0}
-#hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:97%;max-width:820px;display:none;justify-content:space-between;align-items:center;gap:4px;background:linear-gradient(180deg,#081829eb,#05101ce6);border:1px solid #55dfff88;border-radius:16px;padding:8px 10px;z-index:5;backdrop-filter:blur(12px);box-shadow:0 8px 25px #0008}
-.stat{text-align:center;min-width:38px}
-.val{font-size:clamp(13px,3.5vw,20px);font-weight:1000}
+#hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96%;max-width:780px;display:none;justify-content:space-between;align-items:center;gap:4px;background:linear-gradient(180deg,#081829eb,#05101ce6);border:1px solid #55dfff88;border-radius:16px;padding:8px 10px;z-index:5;backdrop-filter:blur(12px);box-shadow:0 8px 25px #0008}
+.stat{text-align:center;min-width:40px}
+.val{font-size:clamp(14px,3.8vw,21px);font-weight:1000}
 .lbl{font-size:8px;color:#9deaff;letter-spacing:1px;margin-top:2px}
 #speed{color:#00e5ff}
 #position{color:#ffe477}
 #gearHud{color:#43dc85}
-#fpsHud{color:#ff9f43}
 .hudActions{display:flex;gap:5px;align-items:center}
 .hudBtn{padding:8px 10px;font-size:13px;border-radius:10px}
 #homeHudBtn{border-color:#ffb52e;color:#ffd97d;background:#2a1b06e8}
+
+/* Live FTS & Car Condition Gameplay Badges */
+#telemetryRow{display:none;position:absolute;top:66px;left:14px;right:14px;z-index:6;justify-content:space-between;align-items:center;pointer-events:none}
+#ftsBadge,#condBadge{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#07192be6,#040e19eb);border:1px solid #43dc8599;border-radius:12px;padding:6px 11px;box-shadow:0 4px 16px #0009;backdrop-filter:blur(8px)}
+#ftsDot{width:8px;height:8px;border-radius:50%;background:#43dc85;box-shadow:0 0 8px #43dc85}
+#ftsVal{font-size:13px;font-weight:1000;color:#43dc85;letter-spacing:.5px}
+#ftsTierTag{font-size:9px;font-weight:900;color:#9deaff;letter-spacing:.8px;border-left:1px solid #55dfff44;padding-left:6px}
+#condBadge{border-color:#00e5ff88}
+#condHudVal{font-size:13px;font-weight:1000;color:#75f3ff}
+
 #raceBottom{position:absolute;bottom:15px;left:0;right:0;display:none;justify-content:space-between;padding:0 14px;align-items:end;z-index:5;pointer-events:none}
 .group{display:flex;gap:8px;pointer-events:auto}
 .control{width:66px;height:72px;font-size:23px;border-radius:18px;background:linear-gradient(145deg,#1d3b54dd,#061323ee);box-shadow:0 6px 20px #000a;touch-action:none}
@@ -35,47 +44,77 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 #nitroTrack{height:8px;width:126px;background:#142536;border:1px solid #35678a;border-radius:10px;overflow:hidden;margin-top:6px;margin-left:auto}
 #nitroFill{height:100%;width:100%;background:linear-gradient(90deg,#00aaff,#ffb52e,#fff2a6)}
 #countdown{display:none;position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-size:96px;font-weight:1000;text-shadow:0 0 35px #00eaff,0 4px 15px #000;z-index:8}
-#message{display:none;position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:19px;font-weight:1000;color:#ffe477;text-shadow:0 2px 15px #000;z-index:8;white-space:nowrap;letter-spacing:1px;background:#061628cc;padding:6px 14px;border-radius:20px;border:1px solid #ffe47766}
+#message{display:none;position:absolute;top:24%;left:50%;transform:translateX(-50%);font-size:19px;font-weight:1000;color:#ffe477;text-shadow:0 2px 15px #000;z-index:8;white-space:nowrap;letter-spacing:1px;background:#061628cc;padding:6px 14px;border-radius:20px;border:1px solid #ffe47766}
 #overlay{position:absolute;inset:0;z-index:10;display:flex;justify-content:flex-start;align-items:center;flex-direction:column;text-align:center;padding:12px 15px 24px;background:radial-gradient(ellipse at center,#17344ddd,#030713f7 78%);overflow-y:auto;overscroll-behavior:contain}
-.topHomeBar{width:min(94vw,470px);display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
-.devicePill{font-size:9px;font-weight:900;letter-spacing:1px;color:#75f3ff;background:#082036cc;border:1px solid #55dfff55;padding:5px 9px;border-radius:20px}
-#openSettingsBtn{padding:7px 12px;font-size:11px;border-color:#ffb52e;color:#ffd97d;background:#1f1608ee}
+.topHomeBar{width:min(94vw,470px);display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
+.topLeftPills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.coinPill{font-size:11px;font-weight:1000;letter-spacing:.6px;color:#ffe477;background:linear-gradient(135deg,#2e2007ee,#1a1103ee);border:1px solid #ffb52e;padding:6px 10px;border-radius:20px;box-shadow:0 0 12px #ffb52e33}
+.devicePill{font-size:9px;font-weight:900;letter-spacing:.8px;color:#75f3ff;background:#082036cc;border:1px solid #55dfff55;padding:6px 8px;border-radius:20px}
+.topRightBtns{display:flex;align-items:center;gap:6px}
+#openGarageBtn{padding:7px 11px;font-size:11px;border-color:#43dc85;color:#8affbe;background:linear-gradient(135deg,#0c2f24ee,#071b16ee);box-shadow:0 0 12px #43dc8533}
+#openSettingsBtn{padding:7px 10px;font-size:11px;border-color:#ffb52e;color:#ffd97d;background:#1f1608ee}
 .logo{font-size:clamp(36px,9.5vw,62px);font-weight:1000;font-style:italic;letter-spacing:-2px;background:linear-gradient(100deg,#00e5ff,#fff,#ffb52e);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:2px}
-.subtitle{font-size:10px;letter-spacing:4px;color:#9deaff;margin:3px 0 12px}
+.subtitle{font-size:10px;letter-spacing:4px;color:#9deaff;margin:3px 0 10px}
 .panel{width:min(94vw,470px);padding:15px;background:#08182bef;border:1px solid #55dfff88;border-radius:21px;box-shadow:0 12px 40px #000b;flex:0 0 auto}
 .panel h2{font-size:15px;margin:6px;letter-spacing:.8px}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:9px 0}
 .option{padding:11px 5px;font-size:11px}
 .selected{background:#00c9e733;border-color:#00eaff;color:#75f3ff;box-shadow:0 0 14px #00dfff44}
-#carColor{height:26px;width:76px;border-radius:9px;margin:auto;border:2px solid #fff}
+#carColor{height:24px;width:76px;border-radius:9px;margin:auto;border:2px solid #fff}
 #carName{font-size:19px;color:#ffe477;font-weight:1000;margin:5px 0 2px}
-#carStats{font-size:11px;color:#9deaff;margin-bottom:5px}
+#carStats{font-size:11px;color:#9deaff;margin-bottom:4px}
+#carUpgradeSummary{font-size:10px;color:#8affbe;font-weight:900;letter-spacing:.5px;margin-bottom:6px}
+.garageQuickBtn{width:100%;padding:10px;margin:4px 0 8px;font-size:12px;border-color:#43dc85;color:#8affbe;background:linear-gradient(90deg,#0a2920,#113c2f);display:flex;justify-content:center;align-items:center;gap:8px}
 .mainBtn{width:100%;padding:14px;margin-top:9px;background:linear-gradient(100deg,#007ea9,#00d0dd);color:#00131c;font-size:15px;border:2px solid #00edff}
 .secondary{width:100%;padding:13px;margin-top:9px;font-size:14px;background:#0b2239;border-color:#55dfff}
 .tinyRetry{background:transparent;border:1px solid #ffb52e66;color:#ffd97d;font-size:11px;padding:7px 14px;margin-top:10px;border-radius:20px}
 .note{font-size:10px;color:#a9c0d0;line-height:1.55;margin-top:9px}
 #results{display:none}
-.resultBig{font-size:54px;color:#ffe477;font-weight:1000;margin:4px 0}
-#pauseOverlay,#settingsOverlay{display:none;position:absolute;inset:0;background:#020817e6;z-index:12;align-items:center;justify-content:center;padding:16px}
+.resultBig{font-size:50px;color:#ffe477;font-weight:1000;margin:4px 0}
+.rewardBanner{display:inline-block;padding:7px 16px;margin:6px 0;border-radius:20px;font-size:14px;font-weight:1000;color:#ffe477;background:#2b1e06;border:1px solid #ffb52e;box-shadow:0 0 16px #ffb52e44}
+
+/* Pause, Settings & Garage Overlays */
+#pauseOverlay,#settingsOverlay,#garageOverlay{display:none;position:absolute;inset:0;background:#020817eb;z-index:12;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 #pauseOverlay .panel,#settingsOverlay .panel{max-width:360px;text-align:center}
+#garageOverlay .panel{max-width:430px;text-align:center;max-height:92vh;overflow-y:auto}
+
+.garageHeader{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #55dfff33}
+.garageCarBar{display:flex;justify-content:space-between;align-items:center;background:#051120;border:1px solid #55dfff44;border-radius:14px;padding:8px 10px;margin-bottom:10px}
+.miniNavBtn{padding:7px 12px;font-size:12px}
+.garageCard{background:#051120;border:1px solid #55dfff44;border-radius:15px;padding:11px;margin:9px 0;text-align:left}
+.garageCardTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.garageCardTitle{font-size:12px;font-weight:1000;color:#fff;letter-spacing:.6px}
+.garageLvlBadge{font-size:10px;font-weight:1000;padding:3px 8px;border-radius:10px;background:#00e5ff22;border:1px solid #00e5ff;color:#8af3ff}
+.garageDesc{font-size:10px;color:#9deaff;margin-bottom:8px;line-height:1.4}
+.healthTrack{height:10px;width:100%;background:#132334;border-radius:10px;overflow:hidden;border:1px solid #35678a;margin-bottom:8px}
+.healthFill{height:100%;width:100%;background:linear-gradient(90deg,#43dc85,#00e5ff);transition:width .25s,background .25s}
+.upgradeActionBtn{width:100%;padding:11px;font-size:12px;border-color:#ffb52e;color:#ffe477;background:linear-gradient(135deg,#2e1f06,#1a1103)}
+.upgradeActionBtn.disabledBtn{opacity:.48;border-color:#4b647a;color:#9bb3c7;background:#0c1b2b;cursor:not-allowed}
+.repairActionBtn{width:100%;padding:11px;font-size:12px;border-color:#43dc85;color:#8affbe;background:linear-gradient(135deg,#0d3326,#071c15)}
+.repairActionBtn.disabledBtn{opacity:.48;border-color:#4b647a;color:#9bb3c7;background:#0c1b2b;cursor:not-allowed}
+#garageToast{font-size:11px;font-weight:900;color:#ffe477;min-height:16px;margin-top:4px}
+
 .settingRow{background:#051120;border:1px solid #55dfff44;border-radius:14px;padding:12px;margin:10px 0;text-align:left}
 .settingTitle{font-size:11px;color:#9deaff;letter-spacing:1px;font-weight:900;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .fpsGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .fpsOpt{padding:9px 4px;font-size:10px}
-#levelGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0;max-height:175px;overflow:auto;padding:3px}
+#levelGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0;max-height:165px;overflow:auto;padding:3px}
 .level{padding:9px 2px;font-size:11px;position:relative}
 .level.locked{opacity:.32;filter:grayscale(1);cursor:not-allowed}
 .level.done{border-color:#43dc85;color:#8affbe;background:#0b2b22cc}
 .level.activeLvl{border:2px solid #ffe477;background:#ffb52e33;color:#fff;box-shadow:0 0 12px #ffb52e77}
 #progressText{font-size:11px;color:#9deaff;margin:5px}
-#difficultyBadge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:900;letter-spacing:1.2px;background:#ff3b5c26;border:1px solid #ff526a;color:#ff9aa8;margin-bottom:4px}
+#difficultyBadge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:900;letter-spacing:1.2px;background:#00e5ff22;border:1px solid #00e5ff;color:#8af3ff;margin-bottom:4px}
 .lockedNext{opacity:.55;background:linear-gradient(100deg,#25384a,#364f66);color:#b9d4e8;border-color:#5b7d99}
 @media(max-width:440px){
-  #hud{padding:6px 5px;gap:2px}
-  .stat{min-width:30px}
-  .val{font-size:13px}
+  #hud{padding:6px 6px;gap:2px}
+  .stat{min-width:34px}
+  .val{font-size:14px}
   .lbl{font-size:7px;letter-spacing:.4px}
-  .hudBtn{padding:6px 7px;font-size:11px}
+  .hudBtn{padding:6px 8px;font-size:12px}
+  #telemetryRow{top:58px;left:10px;right:10px}
+  #ftsBadge,#condBadge{padding:5px 8px}
+  #ftsVal,#condHudVal{font-size:12px}
   .group{gap:5px}
   .control{width:55px;height:64px;font-size:20px}
   #nitroBtn{width:60px;height:72px}
@@ -92,13 +131,26 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
  <div class="stat"><div class="val" id="gearHud">1</div><div class="lbl">GEAR</div></div>
  <div class="stat"><div class="val" id="timer">00:00</div><div class="lbl">TIME</div></div>
  <div class="stat"><div class="val" id="speed">0</div><div class="lbl">KM/H</div></div>
- <div class="stat"><div class="val" id="fpsHud">60</div><div class="lbl">FPS</div></div>
  <div class="hudActions">
   <button class="hudBtn" id="homeHudBtn" title="Back to Home">🏠</button>
   <button class="hudBtn" id="soundBtn" title="Sound Toggle">🔊</button>
   <button class="hudBtn" id="pauseBtn" title="Pause">Ⅱ</button>
  </div>
 </div>
+
+<!-- Live FTS & Car Condition Telemetry Row during gameplay -->
+<div id="telemetryRow">
+ <div id="ftsBadge">
+  <span id="ftsDot"></span>
+  <span id="ftsVal">60 FTS</span>
+  <span id="ftsTierTag">AUTO</span>
+ </div>
+ <div id="condBadge">
+  <span style="font-size:12px">🛡️</span>
+  <span id="condHudVal">100%</span>
+ </div>
+</div>
+
 <div id="speedPanel"><strong id="speedLarge">0</strong><span>KM/H</span><div id="nitroTrack"><div id="nitroFill"></div></div><span>NITRO BOOST</span></div>
 <div id="raceBottom">
  <div class="group"><button class="control" id="leftBtn">◀<small>LEFT</small></button><button class="control" id="rightBtn">▶<small>RIGHT</small></button></div>
@@ -115,6 +167,60 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
  </div>
 </div>
 
+<!-- Repair & Upgrade Garage Modal -->
+<div id="garageOverlay">
+ <div class="panel">
+  <div class="garageHeader">
+   <h2 style="margin:0;font-size:15px">🔧 REPAIR & UPGRADE</h2>
+   <div class="coinPill" id="garageCoinsVal">🪙 200</div>
+  </div>
+
+  <div class="garageCarBar">
+   <button class="miniNavBtn" id="garagePrevCar">◀</button>
+   <div>
+    <div id="garageCarName" style="font-size:15px;font-weight:1000;color:#ffe477">VIPER GT</div>
+    <div id="garageCarSpecs" style="font-size:10px;color:#9deaff">286 KM/H · HANDLING 2.15</div>
+   </div>
+   <button class="miniNavBtn" id="garageNextCar">▶</button>
+  </div>
+
+  <!-- Paid Car Repair Card -->
+  <div class="garageCard">
+   <div class="garageCardTop">
+    <span class="garageCardTitle">🛠️ CAR BODY & CHASSIS REPAIR</span>
+    <span class="garageLvlBadge" id="repairPctBadge" style="border-color:#43dc85;color:#8affbe">100% HEALTH</span>
+   </div>
+   <div class="healthTrack"><div class="healthFill" id="repairHealthBar"></div></div>
+   <div class="garageDesc" id="repairStatusDesc">Car is in 100% peak condition! Collisions in races cause wear and reduce speed.</div>
+   <button class="repairActionBtn" id="repairCarBtn">✅ CAR AT 100% (NO REPAIR NEEDED)</button>
+  </div>
+
+  <!-- Engine Upgrade Card -->
+  <div class="garageCard">
+   <div class="garageCardTop">
+    <span class="garageCardTitle">⚙️ ENGINE POWER UPGRADE</span>
+    <span class="garageLvlBadge" id="engineLvlBadge">LV. 1 / 6</span>
+   </div>
+   <div class="garageDesc" id="engineUpgradeDesc">Boosts Top Speed (+10 KM/H) & Acceleration (+7%) per level.</div>
+   <button class="upgradeActionBtn" id="upgradeEngineBtn">UPGRADE ENGINE (🪙 400)</button>
+  </div>
+
+  <!-- Tyres Upgrade Card -->
+  <div class="garageCard">
+   <div class="garageCardTop">
+    <span class="garageCardTitle">🛞 RACING TYRES UPGRADE</span>
+    <span class="garageLvlBadge" id="tyresLvlBadge">LV. 1 / 6</span>
+   </div>
+   <div class="garageDesc" id="tyresUpgradeDesc">Boosts Steering Grip (+10%), Cornering Control & Road Traction per level.</div>
+   <button class="upgradeActionBtn" id="upgradeTyresBtn">UPGRADE TYRES (🪙 350)</button>
+  </div>
+
+  <div id="garageToast"></div>
+  <button class="secondary" id="closeGarageBtn" style="margin-top:6px">DONE & BACK TO HOME ✓</button>
+ </div>
+</div>
+
+<!-- Settings Modal -->
 <div id="settingsOverlay">
  <div class="panel">
   <h2>⚙️ GAME SETTINGS</h2>
@@ -123,12 +229,12 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
    <button class="mainBtn" id="settingsSoundBtn" style="margin-top:2px">🔊 SOUND: ON</button>
   </div>
   <div class="settingRow">
-   <div class="settingTitle"><span>FPS & GRAPHICS POWER</span><span id="fpsModeLabel">AUTO</span></div>
+   <div class="settingTitle"><span>FTS / FPS & PROCESSOR POWER</span><span id="fpsModeLabel">AUTO</span></div>
    <div class="fpsGrid">
     <button class="fpsOpt selected" id="fpsAuto">AUTO (CPU POWER)</button>
-    <button class="fpsOpt" id="fps30">30 FPS (BATTERY)</button>
-    <button class="fpsOpt" id="fps60">60 FPS (HIGH)</button>
-    <button class="fpsOpt" id="fps120">120 FPS (ULTRA)</button>
+    <button class="fpsOpt" id="fps30">30 FTS (BATTERY)</button>
+    <button class="fpsOpt" id="fps60">60 FTS (SMOOTH)</button>
+    <button class="fpsOpt" id="fps120">120 FTS (ULTRA)</button>
    </div>
    <p class="note" id="hardwareInfoText" style="margin-top:7px">Detecting mobile processor power...</p>
   </div>
@@ -138,27 +244,36 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 
 <div id="overlay">
  <div class="topHomeBar">
-  <div class="devicePill" id="homeDeviceBadge">⚡ AUTO FPS · READY</div>
-  <button id="openSettingsBtn">⚙️ SETTINGS</button>
+  <div class="topLeftPills">
+   <div class="coinPill" id="homeCoinsBadge">🪙 200</div>
+   <div class="devicePill" id="homeDeviceBadge">⚡ AUTO FTS</div>
+  </div>
+  <div class="topRightBtns">
+   <button id="openGarageBtn">🔧 REPAIR & UPGRADE</button>
+   <button id="openSettingsBtn">⚙️</button>
+  </div>
  </div>
- <div class="logo">NITRO RUSH</div><div class="subtitle">10-CAR HARDCORE HIGHWAY CHAMPIONSHIP</div>
+ <div class="logo">NITRO RUSH</div><div class="subtitle">10-CAR 3D HIGHWAY CHAMPIONSHIP</div>
  <div class="panel" id="menuPanel">
   <h2>CHOOSE YOUR SUPERCAR (8 CARS)</h2>
   <div id="carColor"></div>
   <div id="carName">VIPER GT</div>
-  <div id="carStats">TOP SPEED 285 KM/H · AGILE HANDLING</div>
+  <div id="carStats">TOP SPEED 286 KM/H · AGILE HANDLING</div>
+  <div id="carUpgradeSummary">⚙️ ENGINE LV.1 · 🛞 TYRES LV.1 · 🛡️ 100%</div>
   <div class="options"><button class="option" id="carPrev">◀ PREVIOUS</button><button class="option" id="carNext">NEXT ▶</button></div>
+  <button class="garageQuickBtn" id="panelGarageBtn">🔧 OPEN REPAIR & UPGRADE GARAGE (ENGINE / TYRES)</button>
   <h2>SELECT LEVEL (REPLAY ANY WON LEVEL)</h2>
-  <div id="difficultyBadge">LEVEL 1 · EXTREME PRO</div>
+  <div id="difficultyBadge">LEVEL 1 · MODERATE & FUN</div>
   <div id="progressText">LEVEL 1 UNLOCKED · 50 LEVELS</div>
   <div id="levelGrid"></div>
   <div class="options"><button class="option selected" id="laps3">3 LAPS</button><button class="option" id="laps5">5 LAPS</button></div>
   <button class="mainBtn" id="startBtn">START LEVEL 1 ▶</button>
-  <p class="note">9 Aggressive AI Rivals · Draft behind rivals & use Nitro to win!<br>Tap any green ✓ won level above to replay it anytime.</p>
+  <p class="note">Win levels to earn 🪙 Coins! Use Coins in Garage to Repair damage & Upgrade Engine & Tyres.</p>
  </div>
  <div class="panel" id="results">
   <h2 id="resultHeading">RACE COMPLETE</h2>
   <div class="resultBig" id="resultPosition">1ST</div>
+  <div class="rewardBanner" id="resultCoinsEarned">🪙 +550 COINS EARNED!</div>
   <h2 id="resultText">YOU WIN!</h2>
   <p class="note" id="resultTime"></p>
   <button class="mainBtn" id="nextBtn">1) NEXT LEVEL ▶</button>
@@ -177,26 +292,83 @@ let state='MENU',prevState='RACING',carIndex=0,totalLaps=3,level=1;
 let maxUnlocked=Math.max(1,Number(localStorage.getItem('nitroMaxLevel')||1));
 let completed=JSON.parse(localStorage.getItem('nitroCompleted')||'[]');
 
+// =========================================================================
+// COINS, PAID REPAIR & ENGINE / TYRES UPGRADE PERSISTENCE
+// =========================================================================
+let coins=localStorage.getItem('nitroCoins')!==null?Number(localStorage.getItem('nitroCoins')):200;
+let carUpgrades=JSON.parse(localStorage.getItem('nitroCarUpgrades')||'{}');
+
+function saveEconomy(){
+  localStorage.setItem('nitroCoins',String(Math.max(0,Math.round(coins))));
+  localStorage.setItem('nitroCarUpgrades',JSON.stringify(carUpgrades));
+}
+
+function getCarState(idx){
+  if(!carUpgrades[idx]){
+    carUpgrades[idx]={engine:1,tyres:1,condition:100};
+  }
+  const s=carUpgrades[idx];
+  s.engine=clamp(Number(s.engine)||1,1,6);
+  s.tyres=clamp(Number(s.tyres)||1,1,6);
+  s.condition=clamp(Number(s.condition)!==undefined?Number(s.condition):100,25,100);
+  return s;
+}
+
+function getEffectiveCarStats(idx){
+  const base=cars[idx];
+  const up=getCarState(idx);
+  const engBonusSpd=(up.engine-1)*10;
+  const engBonusAcc=(up.engine-1)*12;
+  const tyreBonusHand=(up.tyres-1)*0.16;
+  // Damage penalty when condition < 100%
+  const condFactor=0.82+0.18*(up.condition/100);
+  const effectiveMax=Math.round((base.max+engBonusSpd)*condFactor);
+  const effectiveAcc=(base.acc+engBonusAcc)*condFactor;
+  const effectiveHandling=Number((base.handling+tyreBonusHand).toFixed(2));
+  return {
+    base,
+    up,
+    effectiveMax,
+    effectiveAcc,
+    effectiveHandling,
+    condFactor
+  };
+}
+
+function getRepairCost(cond){
+  if(cond>=100)return 0;
+  return Math.max(120,Math.round((100-cond)*8));
+}
+
+function getEngineUpgradeCost(engLvl){
+  const costs=[0,400,700,1100,1600,2200];
+  return costs[engLvl]||0;
+}
+
+function getTyresUpgradeCost(tyreLvl){
+  const costs=[0,350,650,1000,1450,2000];
+  return costs[tyreLvl]||0;
+}
+
 let speed=0,nitro=100,raceTime=0,progress=0,lap=1,playerZ=0,lateral=0,latVel=0;
 let playerPitch=0,playerRoll=0,playerSpin=0,shakeTime=0,shakeIntensity=0,lastCrashSound=0;
 let countdown=3,lastCountInt=4,messageTime=0,finished=false,selectedLevel=1;
 let held={left:false,right:false,accelerate:false,brake:false,nitro:false},keys={};
 
-// Wider highway to fit 10 cars racing side-by-side cleanly!
 const ROAD_WIDTH=26;
-const LAP_LENGTH=1250;
+const LAP_LENGTH=1200;
 const CHUNK_LEN=48;
 const NUM_CHUNKS=26;
 let chunks=[],gantries=[],skyDome=null,distantMountains=[];
 let sparks=[];
 
 // =========================================================================
-// HARDWARE PROCESSOR DETECTION & ADAPTIVE FPS ENGINE
+// HARDWARE PROCESSOR DETECTION & ADAPTIVE FTS / FPS ENGINE
 // =========================================================================
 let fpsMode=localStorage.getItem('nitroFpsMode')||'AUTO';
 let deviceTier='MID';
 let targetFps=60;
-let frameAccumulator=0,fpsFrames=0,fpsTimer=0,measuredFps=60,lowFpsStreak=0;
+let fpsFrames=0,fpsTimer=0,measuredFps=60,lowFpsStreak=0;
 let hardwareSummary='';
 
 function detectHardwarePower(){
@@ -223,6 +395,22 @@ function detectHardwarePower(){
     deviceTier='MID';
   }
   hardwareSummary=cores+' CORES · ~'+mem+'GB RAM · '+deviceTier+' TIER';
+}
+
+function updateFtsDisplay(val){
+  $('ftsVal').textContent=val+' FTS';
+  const color=val>=50?'#43dc85':(val>=30?'#ffe477':'#ff526a');
+  $('ftsVal').style.color=color;
+  $('ftsDot').style.background=color;
+  $('ftsDot').style.boxShadow='0 0 8px '+color;
+}
+
+function updateCondHud(){
+  const cond=Math.round(getCarState(carIndex).condition);
+  $('condHudVal').textContent=cond+'%';
+  const col=cond>70?'#43dc85':(cond>40?'#ffe477':'#ff526a');
+  $('condHudVal').style.color=col;
+  $('condBadge').style.borderColor=col+'99';
 }
 
 function applyFpsSettings(){
@@ -253,10 +441,11 @@ function applyFpsSettings(){
     if(sunLight)sunLight.castShadow=shadows;
   }
 
-  const labelMap={AUTO:'AUTO ('+deviceTier+')',30:'30 FPS ECO',60:'60 FPS HIGH',120:'120 FPS ULTRA'};
+  const labelMap={AUTO:'AUTO ('+deviceTier+')',30:'30 FTS ECO',60:'60 FTS HIGH',120:'120 FTS ULTRA'};
   $('fpsModeLabel').textContent=labelMap[fpsMode]||fpsMode;
   $('homeDeviceBadge').textContent='⚡ '+labelMap[fpsMode];
-  $('hardwareInfoText').textContent='CPU: '+hardwareSummary+' · Target: '+(targetFps===120?'Up to 120 FPS':targetFps+' FPS');
+  $('ftsTierTag').textContent=fpsMode==='AUTO'?deviceTier:fpsMode+' TARGET';
+  $('hardwareInfoText').textContent='CPU: '+hardwareSummary+' · Target: '+(targetFps===120?'Up to 120 FTS':targetFps+' FTS');
 
   ['fpsAuto','fps30','fps60','fps120'].forEach(id=>$(id).classList.remove('selected'));
   if(fpsMode==='AUTO')$('fpsAuto').classList.add('selected');
@@ -267,14 +456,14 @@ function applyFpsSettings(){
 
 // 8 Selectable Supercars for Player
 const cars=[
-  {name:'VIPER GT',color:0xe92748,max:285,acc:164,handling:2.15,label:'TOP SPEED 285 KM/H · AGILE HANDLING'},
-  {name:'PHANTOM X',color:0x11b8f0,max:302,acc:160,handling:2.05,label:'TOP SPEED 302 KM/H · AERO BALANCE'},
-  {name:'APEX RS',color:0xffb52e,max:320,acc:166,handling:2.0,label:'TOP SPEED 320 KM/H · HIGH VELOCITY'},
-  {name:'NIGHTFALL',color:0x9b5cff,max:312,acc:182,handling:2.22,label:'TOP SPEED 312 KM/H · RAPID LAUNCH'},
-  {name:'VOLT R',color:0x43dc85,max:332,acc:174,handling:2.1,label:'TOP SPEED 332 KM/H · ELECTRIC TORQUE'},
-  {name:'TITAN V12',color:0xff5e2b,max:340,acc:170,handling:1.98,label:'TOP SPEED 340 KM/H · HEAVY BRAWLER'},
-  {name:'SHADOW GTR',color:0x243447,max:346,acc:184,handling:2.18,label:'TOP SPEED 346 KM/H · TWIN TURBO'},
-  {name:'HYPERION Z',color:0xf8fafc,max:356,acc:190,handling:2.25,label:'TOP SPEED 356 KM/H · ULTIMATE PROTOTYPE'}
+  {name:'VIPER GT',color:0xe92748,max:286,acc:168,handling:2.15,trait:'AGILE HANDLING'},
+  {name:'PHANTOM X',color:0x11b8f0,max:302,acc:164,handling:2.05,trait:'AERO BALANCE'},
+  {name:'APEX RS',color:0xffb52e,max:318,acc:170,handling:2.0,trait:'HIGH VELOCITY'},
+  {name:'NIGHTFALL',color:0x9b5cff,max:310,acc:184,handling:2.22,trait:'RAPID LAUNCH'},
+  {name:'VOLT R',color:0x43dc85,max:328,acc:176,handling:2.1,trait:'ELECTRIC TORQUE'},
+  {name:'TITAN V12',color:0xff5e2b,max:336,acc:172,handling:2.0,trait:'HEAVY BRAWLER'},
+  {name:'SHADOW GTR',color:0x243447,max:342,acc:185,handling:2.18,trait:'TWIN TURBO'},
+  {name:'HYPERION Z',color:0xf8fafc,max:352,acc:192,handling:2.25,trait:'ULTIMATE PROTOTYPE'}
 ];
 
 // 9 Distinct AI Rival Colors (Total 10 Cars in every race!)
@@ -284,10 +473,9 @@ function mat(c,r=.7,m=0){return new THREE.MeshStandardMaterial({color:c,roughnes
 function mesh(parent,g,m,x=0,y=0,z=0){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
 
 function getDifficultyInfo(lvl){
-  if(lvl<=5)return {tier:'EXTREME PRO · VERY HARD'};
-  if(lvl<=15)return {tier:'MASTER RIVAL · BRUTAL'};
-  if(lvl<=30)return {tier:'APEX NIGHTMARE · INSANE'};
-  return {tier:'GODLIKE LEGEND · IMPOSSIBLE'};
+  if(lvl<=15)return {tier:'MODERATE · RELAXED'};
+  if(lvl<=35)return {tier:'MODERATE · BALANCED'};
+  return {tier:'MODERATE+ · PRO'};
 }
 
 function makeAsphaltTexture(){
@@ -827,7 +1015,7 @@ function toggleSound(){
 }
 
 // =========================================================================
-// SCENE SETUP, HARDCORE 10-CAR RACE LOGIC & COLLISION PHYSICS
+// SCENE SETUP, MODERATE 10-CAR RACE LOGIC & COLLISION PHYSICS
 // =========================================================================
 function build(){
   detectHardwarePower();
@@ -872,16 +1060,164 @@ function build(){
   requestAnimationFrame(animate);
 }
 
+function syncCoinsUI(){
+  const val=Math.max(0,Math.round(coins));
+  $('homeCoinsBadge').textContent='🪙 '+val;
+  $('garageCoinsVal').textContent='🪙 '+val;
+}
+
 function setCar(i){
   carIndex=(i+cars.length)%cars.length;
-  $('carName').textContent=cars[carIndex].name;
-  $('carStats').textContent=cars[carIndex].label;
-  let c='#'+cars[carIndex].color.toString(16).padStart(6,'0');
+  const st=getEffectiveCarStats(carIndex);
+  $('carName').textContent=st.base.name;
+  $('carStats').textContent='TOP SPEED '+st.effectiveMax+' KM/H · HANDLING '+st.effectiveHandling+' · '+st.base.trait;
+  $('carUpgradeSummary').textContent='⚙️ ENGINE LV.'+st.up.engine+' · 🛞 TYRES LV.'+st.up.tyres+' · 🛡️ '+Math.round(st.up.condition)+'% HEALTH';
+  let c='#'+st.base.color.toString(16).padStart(6,'0');
   $('carColor').style.background=c;
   $('carColor').style.boxShadow='0 0 20px '+c;
+  syncCoinsUI();
+  if($('garageOverlay').style.display==='flex')renderGarage();
 }
 $('carPrev').onclick=()=>setCar(carIndex-1);
 $('carNext').onclick=()=>setCar(carIndex+1);
+
+// =========================================================================
+// REPAIR & UPGRADE GARAGE UI + PAID TRANSACTIONS
+// =========================================================================
+function showGarageToast(text,color='#ffe477'){
+  $('garageToast').style.color=color;
+  $('garageToast').textContent=text;
+  clearTimeout(window._gToastTimer);
+  window._gToastTimer=setTimeout(()=>{$('garageToast').textContent='';},2400);
+}
+
+function renderGarage(){
+  syncCoinsUI();
+  const st=getEffectiveCarStats(carIndex);
+  const up=st.up;
+  const cond=Math.round(up.condition);
+
+  $('garageCarName').textContent=st.base.name;
+  $('garageCarSpecs').textContent='SPEED '+st.effectiveMax+' KM/H · GRIP '+st.effectiveHandling+' · ACCEL '+Math.round(st.effectiveAcc);
+
+  // 1. Paid Repair Section
+  $('repairPctBadge').textContent=cond+'% HEALTH';
+  const hColor=cond>70?'#43dc85':(cond>40?'#ffe477':'#ff526a');
+  $('repairPctBadge').style.borderColor=hColor;
+  $('repairPctBadge').style.color=hColor;
+  $('repairHealthBar').style.width=cond+'%';
+  $('repairHealthBar').style.background=cond>70?'linear-gradient(90deg,#43dc85,#00e5ff)':(cond>40?'#ffb52e':'#ff526a');
+
+  const repCost=getRepairCost(cond);
+  const repBtn=$('repairCarBtn');
+  if(cond>=100){
+    $('repairStatusDesc').textContent='Car is at 100% peak health! Collisions during races cause damage & reduce speed.';
+    repBtn.textContent='✅ CAR AT 100% (NO REPAIR NEEDED)';
+    repBtn.classList.add('disabledBtn');
+  } else {
+    const penaltyPct=Math.round((1-st.condFactor)*100);
+    $('repairStatusDesc').textContent='Damaged ('+cond+'%): Losing ~'+penaltyPct+'% speed & power. Repair with Coins to restore 100%!';
+    repBtn.textContent='🔧 REPAIR TO 100% (🪙 '+repCost+' COINS)';
+    if(coins>=repCost)repBtn.classList.remove('disabledBtn');
+    else repBtn.classList.add('disabledBtn');
+  }
+
+  // 2. Engine Upgrade Section
+  $('engineLvlBadge').textContent='LV. '+up.engine+' / 6';
+  const engBonusTotal=(up.engine-1)*10;
+  const engBtn=$('upgradeEngineBtn');
+  if(up.engine>=6){
+    $('engineUpgradeDesc').textContent='MAXED OUT! Current Bonus: +'+engBonusTotal+' KM/H Top Speed & +'+((up.engine-1)*7)+'% Acceleration.';
+    engBtn.textContent='★ ENGINE MAXED (LV. 6)';
+    engBtn.classList.add('disabledBtn');
+  } else {
+    const eCost=getEngineUpgradeCost(up.engine);
+    $('engineUpgradeDesc').textContent='Current Bonus: +'+engBonusTotal+' KM/H · Next Lv.'+(up.engine+1)+': +10 KM/H Speed & +7% Accel.';
+    engBtn.textContent='⚙️ UPGRADE ENGINE → LV.'+(up.engine+1)+' (🪙 '+eCost+' COINS)';
+    if(coins>=eCost)engBtn.classList.remove('disabledBtn');
+    else engBtn.classList.add('disabledBtn');
+  }
+
+  // 3. Tyres Upgrade Section
+  $('tyresLvlBadge').textContent='LV. '+up.tyres+' / 6';
+  const tyreBonusTotal=(up.tyres-1)*10;
+  const tyreBtn=$('upgradeTyresBtn');
+  if(up.tyres>=6){
+    $('tyresUpgradeDesc').textContent='MAXED OUT! Current Bonus: +'+tyreBonusTotal+'% Steering Grip & Off-Road Traction.';
+    tyreBtn.textContent='★ TYRES MAXED (LV. 6)';
+    tyreBtn.classList.add('disabledBtn');
+  } else {
+    const tCost=getTyresUpgradeCost(up.tyres);
+    $('tyresUpgradeDesc').textContent='Current Bonus: +'+tyreBonusTotal+'% Grip · Next Lv.'+(up.tyres+1)+': +10% Steering & Cornering Control.';
+    tyreBtn.textContent='🛞 UPGRADE TYRES → LV.'+(up.tyres+1)+' (🪙 '+tCost+' COINS)';
+    if(coins>=tCost)tyreBtn.classList.remove('disabledBtn');
+    else tyreBtn.classList.add('disabledBtn');
+  }
+}
+
+function openGarage(){
+  initAudio();
+  $('garageOverlay').style.display='flex';
+  renderGarage();
+}
+
+$('repairCarBtn').onclick=()=>{
+  const up=getCarState(carIndex);
+  const cond=Math.round(up.condition);
+  if(cond>=100){
+    showGarageToast('Car is already at 100% health!','#8affbe');
+    return;
+  }
+  const cost=getRepairCost(cond);
+  if(coins<cost){
+    playTone(180,.18,'sawtooth',.12);
+    showGarageToast('❌ Not enough Coins! Need 🪙 '+cost+' Coins (Win levels to earn Coins).','#ff8495');
+    return;
+  }
+  coins-=cost;
+  up.condition=100;
+  saveEconomy();
+  playTone(620,.12,'triangle',.14,0);
+  playTone(880,.18,'triangle',.14,.1);
+  setCar(carIndex);
+  showGarageToast('✅ Car Repaired to 100% (-🪙 '+cost+' Coins)!','#43dc85');
+};
+
+$('upgradeEngineBtn').onclick=()=>{
+  const up=getCarState(carIndex);
+  if(up.engine>=6)return;
+  const cost=getEngineUpgradeCost(up.engine);
+  if(coins<cost){
+    playTone(180,.18,'sawtooth',.12);
+    showGarageToast('❌ Need 🪙 '+cost+' Coins for Engine Upgrade! Win races to earn Coins.','#ff8495');
+    return;
+  }
+  coins-=cost;
+  up.engine++;
+  saveEconomy();
+  playTone(520,.11,'triangle',.14,0);
+  playTone(780,.16,'triangle',.14,.09);
+  setCar(carIndex);
+  showGarageToast('⚙️ Engine Upgraded to Lv.'+up.engine+' (+10 KM/H Top Speed)!','#ffe477');
+};
+
+$('upgradeTyresBtn').onclick=()=>{
+  const up=getCarState(carIndex);
+  if(up.tyres>=6)return;
+  const cost=getTyresUpgradeCost(up.tyres);
+  if(coins<cost){
+    playTone(180,.18,'sawtooth',.12);
+    showGarageToast('❌ Need 🪙 '+cost+' Coins for Tyres Upgrade! Win races to earn Coins.','#ff8495');
+    return;
+  }
+  coins-=cost;
+  up.tyres++;
+  saveEconomy();
+  playTone(560,.11,'triangle',.14,0);
+  playTone(840,.16,'triangle',.14,.09);
+  setCar(carIndex);
+  showGarageToast('🛞 Racing Tyres Upgraded to Lv.'+up.tyres+' (+10% Grip & Control)!','#75f3ff');
+};
 
 function renderLevels(){
   let grid=$('levelGrid');grid.innerHTML='';
@@ -913,11 +1249,14 @@ function updateLevelUI(){
 $('laps3').onclick=()=>{totalLaps=3;$('laps3').classList.add('selected');$('laps5').classList.remove('selected')};
 $('laps5').onclick=()=>{totalLaps=5;$('laps5').classList.add('selected');$('laps3').classList.remove('selected')};
 
-// VERY HIGH DIFFICULTY: Fast, aggressive 9 AI rivals scaling from Level 1 to 50
+// SMOOTH MODERATE DIFFICULTY ACROSS ALL 50 LEVELS
 function levelAI(i){
-  // i = 0..8 (8 is elite boss rival, 6-7 are podium contenders, 0-5 are fast pack)
-  const base=274+level*2.15; // Level 1: 274 - 306 km/h! Level 25: 328 - 360 km/h! Level 50: 382 - 414 km/h!
-  return base+i*3.8+Math.random()*4;
+  // i = 0..8 (0-3 midfield pack, 4-6 challengers, 7-8 podium rivals)
+  // Level 1: 231 - 254 km/h (Starter Viper GT is 286 km/h!)
+  // Level 25: 256 - 279 km/h
+  // Level 50: 282.5 - 305.5 km/h (Easily beaten with upgraded cars or higher-tier supercars!)
+  const base=230+level*1.05;
+  return base+i*2.5+Math.random()*3.0;
 }
 
 function resetCars(){
@@ -961,14 +1300,14 @@ function resetCars(){
       pitch:0,
       spin:0,
       stunTimer:0,
-      nitro:65+i*4,
+      nitro:40+i*4,
       boosting:false,
       boostTimer:0,
-      laneTimer:1.1+Math.random()*1.6,
+      laneTimer:1.6+Math.random()*2.2,
       progress:-slot.z/LAP_LENGTH,
       speed:0,
       topSpeed:levelAI(i),
-      skill:i // 0..8
+      skill:i
     });
   }
 
@@ -1002,7 +1341,11 @@ function startRace(){
 
   $('overlay').style.display='none';
   $('settingsOverlay').style.display='none';
+  $('garageOverlay').style.display='none';
   $('hud').style.display='flex';
+  $('telemetryRow').style.display='flex';
+  updateFtsDisplay(targetFps===120?60:targetFps);
+  updateCondHud();
   $('raceBottom').style.display='flex';
   $('speedPanel').style.display='block';
   $('countdown').style.display='block';
@@ -1024,12 +1367,15 @@ function goHome(){
   $('menuPanel').style.display='block';
   $('results').style.display='none';
   $('hud').style.display='none';
+  $('telemetryRow').style.display='none';
   $('raceBottom').style.display='none';
   $('speedPanel').style.display='none';
   $('pauseOverlay').style.display='none';
   $('settingsOverlay').style.display='none';
+  $('garageOverlay').style.display='none';
   $('countdown').style.display='none';
   $('message').style.display='none';
+  setCar(carIndex);
   updateLevelUI();
 }
 $('menuBtn').onclick=goHome;
@@ -1050,18 +1396,35 @@ function finish(){
   finished=true;
   let r=rank(),win=r===1;
   state='FINISHED';
+
+  // Award Coins when winning a level!
+  let earnedCoins=0;
   if(win){
     playWinFanfare();
+    earnedCoins=450+level*45+(totalLaps===5?250:0);
+    coins+=earnedCoins;
     if(!completed.includes(level))completed.push(level);
     maxUnlocked=Math.max(maxUnlocked,Math.min(50,level+1));
     localStorage.setItem('nitroCompleted',JSON.stringify(completed));
     localStorage.setItem('nitroMaxLevel',String(maxUnlocked));
   }
+  saveEconomy();
+  syncCoinsUI();
+
   let suffix=r===1?'ST':r===2?'ND':r===3?'RD':'TH';
-  $('resultHeading').textContent=win?'VICTORY! LEVEL CLEARED':'DEFEAT! RIVALS WON';
+  $('resultHeading').textContent=win?'VICTORY! LEVEL CLEARED':'RACE COMPLETE';
   $('resultPosition').textContent=r+suffix+' / 10';
-  $('resultText').textContent=win?'YOU BEAT ALL 9 RIVALS!':'TOO TOUGH! ONLY 1ST PLACE WINS';
-  $('resultTime').textContent='LEVEL '+level+' · TIME '+timeFmt(raceTime)+' · '+totalLaps+' LAPS';
+  if(win){
+    $('resultCoinsEarned').textContent='🪙 +'+earnedCoins+' COINS EARNED! (TOTAL: '+Math.round(coins)+')';
+    $('resultCoinsEarned').style.borderColor='#ffb52e';
+    $('resultCoinsEarned').style.color='#ffe477';
+  } else {
+    $('resultCoinsEarned').textContent='🪙 0 COINS — FINISH 1ST TO WIN COINS!';
+    $('resultCoinsEarned').style.borderColor='#55dfff55';
+    $('resultCoinsEarned').style.color='#9deaff';
+  }
+  $('resultText').textContent=win?'YOU WIN! USE COINS TO REPAIR & UPGRADE':'SO CLOSE! FINISH 1ST TO WIN COINS & UNLOCK NEXT';
+  $('resultTime').textContent='LEVEL '+level+' · TIME '+timeFmt(raceTime)+' · CAR HEALTH '+Math.round(getCarState(carIndex).condition)+'%';
 
   const canAdvance=(win||level<maxUnlocked)&&level<50;
   $('nextBtn').style.display='block';
@@ -1080,6 +1443,7 @@ function finish(){
   $('menuPanel').style.display='none';
   $('results').style.display='block';
   $('hud').style.display='none';
+  $('telemetryRow').style.display='none';
   $('raceBottom').style.display='none';
   $('speedPanel').style.display='none';
   updateLevelUI();
@@ -1097,7 +1461,6 @@ $('nextBtn').onclick=()=>{
     updateLevelUI();
     startRace();
   } else {
-    // Shake Next button to show it's locked until won
     $('nextBtn').style.transform='translateX(-6px)';
     setTimeout(()=>$('nextBtn').style.transform='translateX(6px)',70);
     setTimeout(()=>$('nextBtn').style.transform='none',140);
@@ -1140,6 +1503,12 @@ function bind(){
   $('openSettingsBtn').onclick=()=>{$('settingsOverlay').style.display='flex'};
   $('closeSettingsBtn').onclick=()=>{$('settingsOverlay').style.display='none'};
 
+  $('openGarageBtn').onclick=openGarage;
+  $('panelGarageBtn').onclick=openGarage;
+  $('closeGarageBtn').onclick=()=>{$('garageOverlay').style.display='none';setCar(carIndex)};
+  $('garagePrevCar').onclick=()=>setCar(carIndex-1);
+  $('garageNextCar').onclick=()=>setCar(carIndex+1);
+
   $('fpsAuto').onclick=()=>{fpsMode='AUTO';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
   $('fps30').onclick=()=>{fpsMode='30';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
   $('fps60').onclick=()=>{fpsMode='60';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
@@ -1157,8 +1526,16 @@ function pause(){
   $('pauseOverlay').style.display='flex';
 }
 
+function applyCarDamage(amount){
+  const up=getCarState(carIndex);
+  if(up.condition>25){
+    up.condition=Math.max(25,up.condition-amount);
+    updateCondHud();
+  }
+}
+
 // =========================================================================
-// CAR-TO-CAR COLLISION PHYSICS (10-Car Pack: Player <-> AI & AI <-> AI)
+// CAR-TO-CAR COLLISION PHYSICS (10-Car Pack + Real Car Wear & Tear)
 // =========================================================================
 function resolveCarCollisions(){
   const halfW=1.06;
@@ -1178,7 +1555,6 @@ function resolveCarCollisions(){
       const midZ=(playerZ+a.z)*.5;
 
       if(overlapX<overlapZ){
-        // Side-swipe knockback
         const pushDir=dx>=0?1:-1;
         const sep=overlapX*.52+.05;
         lateral=clamp(lateral+pushDir*sep,-maxLat,maxLat);
@@ -1186,24 +1562,24 @@ function resolveCarCollisions(){
         a.targetX=a.x;
 
         const playerSideForce=Math.abs(latVel);
-        const knockForce=14+playerSideForce*.85+(speed>270?4:0);
+        const knockForce=14+playerSideForce*.85+(speed>260?4:0);
         a.latVel-=pushDir*knockForce;
         a.roll=pushDir*.26;
         a.spin=pushDir*.22;
         a.stunTimer=.52;
-        a.speed*=.91;
+        a.speed*=.90;
 
         latVel=pushDir*Math.max(6.5,playerSideForce*.45);
         playerRoll=-pushDir*.18;
         playerSpin=-pushDir*.12;
-        speed=Math.max(30,speed*.94);
+        speed=Math.max(30,speed*.95);
 
+        applyCarDamage(2.5);
         shakeTime=.18;
         shakeIntensity=clamp(knockForce/45,.15,.45);
         spawnSparks(midX,.65,midZ,12);
         playCrashSound(knockForce/28);
       } else {
-        // Front-to-rear shunt
         const playerBehind=dz>=0;
         const sep=overlapZ*.54+.08;
 
@@ -1211,15 +1587,16 @@ function resolveCarCollisions(){
           playerZ+=sep;
           a.z-=sep;
           const relSpd=Math.max(15,speed-a.speed);
-          a.speed=Math.min(a.topSpeed+95,a.speed+relSpd*.52);
+          a.speed=Math.min(a.topSpeed+90,a.speed+relSpd*.5);
           a.pitch=-.09;
           a.spin=(dx>=0?-1:1)*.18;
           a.latVel+=(dx>=0?-1:1)*clamp(relSpd*.18,4,15);
           a.stunTimer=.48;
 
-          speed=Math.max(25,speed-relSpd*.46);
+          speed=Math.max(25,speed-relSpd*.44);
           playerPitch=.07;
 
+          applyCarDamage(clamp(relSpd/16,2.0,5.5));
           shakeTime=.24;
           shakeIntensity=clamp(relSpd/120,.2,.55);
           spawnSparks(midX,.65,midZ,16);
@@ -1236,6 +1613,7 @@ function resolveCarCollisions(){
           a.pitch=.08;
           a.stunTimer=.45;
 
+          applyCarDamage(2.5);
           shakeTime=.2;
           shakeIntensity=.3;
           spawnSparks(midX,.65,midZ,14);
@@ -1290,7 +1668,8 @@ function resolveCarCollisions(){
 }
 
 function updatePlayer(dt){
-  let cfg=cars[carIndex];
+  const st=getEffectiveCarStats(carIndex);
+  const up=st.up;
   let left=held.left||keys.ArrowLeft||keys.KeyA;
   let right=held.right||keys.ArrowRight||keys.KeyD;
   let go=held.accelerate||keys.ArrowUp||keys.KeyW;
@@ -1298,7 +1677,7 @@ function updatePlayer(dt){
   let steer=(right?1:0)-(left?1:0);
   let boost=(held.nitro||keys.Space||keys.ShiftLeft)&&nitro>0;
 
-  // Slipstream Draft Detection (tucking behind an AI car gives bonus speed!)
+  // Slipstream Draft Bonus when tucking behind an AI car
   let drafting=false;
   for(let i=0;i<ai.length;i++){
     const dz=playerZ-ai[i].z;
@@ -1309,25 +1688,31 @@ function updatePlayer(dt){
   }
 
   let accelerating=go||boost;
-  let maxSpd=cfg.max+Math.min(44,level*.85)+(drafting?20:0);
+  let maxSpd=st.effectiveMax+Math.min(35,level*.65)+(drafting?18:0);
 
-  if(boost)nitro=Math.max(0,nitro-26*dt);
-  else nitro=Math.min(100,nitro+(drafting?12.5:8.8)*dt);
+  if(boost)nitro=Math.max(0,nitro-23*dt);
+  else nitro=Math.min(100,nitro+(drafting?12.5:10)*dt);
 
   if(accelerating){
-    speed=Math.min(boost?maxSpd+104:maxSpd,speed+(boost?cfg.acc*1.92:cfg.acc)*dt);
+    speed=Math.min(boost?maxSpd+104:maxSpd,speed+(boost?st.effectiveAcc*1.92:st.effectiveAcc)*dt);
   }else{
     speed=Math.max(0,speed-26*dt);
   }
   if(brake)speed=Math.max(0,speed-245*dt);
 
-  let steerTarget=steer*(15.4+speed*.03)*cfg.handling/1.85;
-  latVel=lerp(latVel,steerTarget,Math.min(1,dt*12));
-  if(!steer)latVel=lerp(latVel,0,Math.min(1,dt*4.5));
+  // Upgraded Tyres improve steering speed & responsiveness
+  const tyreGripFactor=1+(up.tyres-1)*0.07;
+  let steerTarget=steer*(15.4+speed*.03)*(st.effectiveHandling/1.85)*tyreGripFactor;
+  latVel=lerp(latVel,steerTarget,Math.min(1,dt*(12+(up.tyres-1)*1.4)));
+  if(!steer)latVel=lerp(latVel,0,Math.min(1,dt*(4.5+(up.tyres-1)*.5)));
 
   const maxLat=ROAD_WIDTH*.44;
   lateral=clamp(lateral+latVel*dt,-maxLat,maxLat);
-  if(Math.abs(lateral)>ROAD_WIDTH*.40)speed=Math.max(0,speed-95*dt);
+  if(Math.abs(lateral)>ROAD_WIDTH*.40){
+    const curbPenalty=Math.max(35,90-(up.tyres-1)*10);
+    speed=Math.max(0,speed-curbPenalty*dt);
+    applyCarDamage(1.4*dt);
+  }
 
   playerPitch=lerp(playerPitch,0,Math.min(1,dt*8));
   playerRoll=lerp(playerRoll,0,Math.min(1,dt*7));
@@ -1357,7 +1742,7 @@ function updatePlayer(dt){
     if(lap<=totalLaps){
       $('lap').textContent=lap+'/'+totalLaps;
       playTone(784,.18,'triangle',.12);
-      msg(lap===totalLaps?'FINAL LAP! PUSH HARD!':'LAP '+lap+'!');
+      msg(lap===totalLaps?'FINAL LAP!':'LAP '+lap+'!');
     }
     if(lap>totalLaps){
       finish();
@@ -1373,59 +1758,58 @@ function updatePlayer(dt){
 function updateAI(dt){
   const lanes=[-9.6,-4.8,0,4.8,9.6];
   const maxLat=ROAD_WIDTH*.44;
-  // Aggressive launch acceleration even at Level 1!
-  const accelRate=2.65+Math.min(1.35,level*.026);
+  // Moderate, fair launch acceleration across all 50 levels
+  const accelRate=1.95+Math.min(.75,level*.014);
 
   ai.forEach((a,idx)=>{
     if(a.stunTimer>0)a.stunTimer-=dt;
 
-    // Frequent, smart AI Nitro Boosts
+    // Gentle AI Nitro Boosts
     if(!a.boosting){
-      a.nitro=Math.min(100,a.nitro+(8.5+level*.18)*dt);
-      const behindPlayer=(a.z-playerZ)>4;
-      const triggerChance=(0.24+level*.015+(behindPlayer?.38:0))*dt;
-      if(a.nitro>48&&raceTime>1.4&&Math.random()<triggerChance){
+      a.nitro=Math.min(100,a.nitro+(5.2+level*.08)*dt);
+      const behindPlayer=(a.z-playerZ)>10;
+      const triggerChance=(0.07+level*.005+(behindPlayer?.08:0))*dt;
+      if(a.nitro>62&&raceTime>3.0&&Math.random()<triggerChance){
         a.boosting=true;
-        a.boostTimer=1.4+Math.min(1.8,level*.035);
+        a.boostTimer=0.95+Math.min(1.0,level*.018);
       }
     } else {
       a.boostTimer-=dt;
-      a.nitro=Math.max(0,a.nitro-28*dt);
+      a.nitro=Math.max(0,a.nitro-32*dt);
       if(a.boostTimer<=0||a.nitro<=0)a.boosting=false;
     }
 
-    // Relentless Slipstream Catch-up so rivals never fall far behind!
+    // Light catch-up so races remain fun & moderate without unfair rubber-banding
     const gapBehindPlayer=a.z-playerZ;
     let catchupBonus=0;
-    if(gapBehindPlayer>14&&a.skill>=3){
-      catchupBonus=Math.min(48+level*.85,gapBehindPlayer*.52);
+    if(gapBehindPlayer>28&&a.skill>=5){
+      catchupBonus=Math.min(14+level*.25,gapBehindPlayer*.16);
     }
 
-    const boostBonus=a.boosting?(48+Math.min(40,level*.8)):0;
-    const targetSpd=(a.topSpeed+catchupBonus+boostBonus)*(0.985+Math.sin(raceTime*1.6+idx)*.02);
+    const boostBonus=a.boosting?(26+Math.min(18,level*.35)):0;
+    const targetSpd=(a.topSpeed+catchupBonus+boostBonus)*(0.97+Math.sin(raceTime*1.4+idx)*.03);
     a.speed=lerp(a.speed,targetSpd,Math.min(1,dt*accelRate));
 
     let mps=a.speed*0.42;
     a.z-=mps*dt;
     a.progress=(-a.z)/LAP_LENGTH;
 
-    // Smart blocking & overtaking AI
+    // Clean lane-switching AI
     a.laneTimer-=dt;
     if(a.laneTimer<=0&&a.stunTimer<=0){
-      a.laneTimer=1.2+Math.random()*1.8;
-      if(a.skill>=4&&Math.abs(a.z-playerZ)<28&&Math.random()<.52){
-        // Defend or slipstream against player
-        a.targetX=clamp(lateral+(Math.random()>.5?2.5:-2.5),-maxLat*.86,maxLat*.86);
+      a.laneTimer=1.8+Math.random()*2.3;
+      if(level>=18&&a.skill>=6&&Math.abs(a.z-playerZ)<24&&Math.random()<.25){
+        a.targetX=clamp(lateral+(Math.random()>.5?3.0:-3.0),-maxLat*.85,maxLat*.85);
       } else {
         const candidate=lanes[Math.floor(Math.random()*lanes.length)];
-        if(Math.abs(candidate-lateral)>2.3||Math.abs(a.z-playerZ)>15){
+        if(Math.abs(candidate-lateral)>2.8||Math.abs(a.z-playerZ)>18){
           a.targetX=candidate;
         }
       }
     }
 
-    const steerPull=(a.targetX-a.x)*3.8;
-    a.latVel=lerp(a.latVel,a.stunTimer>0?a.latVel*.92:steerPull,Math.min(1,dt*6.5));
+    const steerPull=(a.targetX-a.x)*3.4;
+    a.latVel=lerp(a.latVel,a.stunTimer>0?a.latVel*.92:steerPull,Math.min(1,dt*6));
     a.x=clamp(a.x+a.latVel*dt,-maxLat,maxLat);
     if(Math.abs(a.x)>=maxLat*.98)a.latVel*=-.5;
 
@@ -1474,24 +1858,21 @@ let lastFrameTime=performance.now();
 function animate(now){
   requestAnimationFrame(animate);
 
-  // Frame-rate capper matching selected/detected processor FPS
   const minInterval=targetFps>=120?0:(1000/targetFps)-1.5;
   const elapsedMs=now-lastFrameTime;
   if(elapsedMs<minInterval)return;
   lastFrameTime=now;
 
-  // Live FPS Measurement & Auto Thermal/CPU Protection
+  // Live FTS / FPS Measurement & Auto CPU/Thermal Protection
   fpsFrames++;
   fpsTimer+=elapsedMs;
-  if(fpsTimer>=500){
+  if(fpsTimer>=350){
     measuredFps=Math.round((fpsFrames*1000)/fpsTimer);
-    $('fpsHud').textContent=measuredFps;
-    $('fpsHud').style.color=measuredFps>=50?'#43dc85':(measuredFps>=30?'#ffe477':'#ff526a');
+    updateFtsDisplay(measuredFps);
     fpsFrames=0;
     fpsTimer=0;
 
-    // Auto-optimize if mobile CPU struggles under load
-    if(fpsMode==='AUTO'&&state==='RACING'&&measuredFps<26){
+    if(fpsMode==='AUTO'&&(state==='RACING'||state==='COUNTDOWN')&&measuredFps<26){
       lowFpsStreak++;
       if(lowFpsStreak>=3&&renderer.getPixelRatio()>1){
         renderer.setPixelRatio(1);
