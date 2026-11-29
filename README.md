@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>NITRO RUSH 3D — 10-Car Grand Highway Championship</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -132,200 +132,169 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 </style>
 </head>
 <body>
-<div id="game">
-  <div id="hud">
-    <div class="stat"><div class="val" id="lap">1/3</div><div class="lbl">LAP</div></div>
-    <div class="stat"><div class="val" id="position">10/10</div><div class="lbl">POS</div></div>
-    <div class="stat"><div class="val" id="gearHud">1</div><div class="lbl">GEAR</div></div>
-    <div class="stat"><div class="val" id="timer">00:00</div><div class="lbl">TIME</div></div>
-    <div class="stat"><div class="val" id="speed">0</div><div class="lbl">KM/H</div></div>
-    <div class="hudActions">
-      <button class="hudBtn" id="camHudBtn" title="Switch Camera View">🎥 CHASE</button>
-      <button class="hudBtn" id="homeHudBtn" title="Home Menu">🏠</button>
-      <button class="hudBtn" id="soundBtn" title="Sound On/Off">🔊</button>
-      <button class="hudBtn" id="pauseBtn" title="Pause">Ⅱ</button>
-    </div>
+<div id="game"></div>
+<div id="hud">
+ <div class="stat"><div class="val" id="lap">1/3</div><div class="lbl">LAP</div></div>
+ <div class="stat"><div class="val" id="position">10/10</div><div class="lbl">POS</div></div>
+ <div class="stat"><div class="val" id="gearHud">1</div><div class="lbl">GEAR</div></div>
+ <div class="stat"><div class="val" id="timer">00:00</div><div class="lbl">TIME</div></div>
+ <div class="stat"><div class="val" id="speed">0</div><div class="lbl">KM/H</div></div>
+ <div class="hudActions">
+  <button class="hudBtn" id="camHudBtn" title="Switch Camera View">🎥 CHASE</button>
+  <button class="hudBtn" id="homeHudBtn" title="Back to Home">🏠</button>
+  <button class="hudBtn" id="soundBtn" title="Sound Toggle">🔊</button>
+  <button class="hudBtn" id="pauseBtn" title="Pause">Ⅱ</button>
+ </div>
+</div>
+
+<!-- Live FTS, Rival Gap & Car Condition Telemetry Row during gameplay -->
+<div id="telemetryRow">
+ <div class="telePill" id="ftsBadge">
+  <span id="ftsDot"></span>
+  <span id="ftsVal">60 FTS</span>
+  <span id="ftsTierTag">AUTO</span>
+ </div>
+ <div class="telePill" id="gapBadge">
+  <span style="font-size:11px">🏁</span>
+  <span id="gapHudVal">GAP: 0m</span>
+ </div>
+ <div class="telePill" id="condBadge">
+  <span style="font-size:11px">🛡️</span>
+  <span id="condHudVal">100%</span>
+ </div>
+</div>
+
+<div id="comboBanner">🔥 NEAR MISS x2! +40 🪙</div>
+
+<div id="speedPanel"><strong id="speedLarge">0</strong><span>KM/H</span><div id="nitroTrack"><div id="nitroFill"></div></div><span>NITRO BOOST</span></div>
+<div id="raceBottom">
+ <div class="group"><button class="control" id="leftBtn">◀<small>LEFT</small></button><button class="control" id="rightBtn">▶<small>RIGHT</small></button></div>
+ <div class="group"><button class="control" id="accelerateBtn">▲<small>GO</small></button><button class="control" id="brakeBtn">▼<small>BRAKE</small></button><button class="control" id="nitroBtn">⚡<small>NITRO</small></button></div>
+</div>
+<div id="countdown">3</div><div id="message"></div>
+
+<div id="pauseOverlay">
+ <div class="panel">
+  <h2>RACE PAUSED</h2>
+  <button class="mainBtn" id="resumeBtn">RESUME RACE ▶</button>
+  <button class="secondary" id="restartBtn">RESTART LEVEL ↻</button>
+  <button class="secondary" id="menuBtn">BACK TO HOME 🏠</button>
+ </div>
+</div>
+
+<!-- Repair & Upgrade Garage Modal -->
+<div id="garageOverlay">
+ <div class="panel">
+  <div class="garageHeader">
+   <h2 style="margin:0;font-size:15px">🔧 REPAIR & UPGRADE</h2>
+   <div class="coinPill" id="garageCoinsVal">🪙 200</div>
   </div>
 
-  <div id="telemetryRow">
-    <div class="telePill" id="ftsBadge">
-      <span id="ftsDot"></span>
-      <span id="ftsVal">60 FTS</span>
-      <span id="ftsTierTag">AUTO</span>
-    </div>
-    <div class="telePill" id="gapBadge">
-      <span id="gapHudVal">🏁 GAP: 0m</span>
-    </div>
-    <div class="telePill" id="condBadge">
-      <span>🛡️</span>
-      <span id="condHudVal">100%</span>
-    </div>
+  <div class="garageCarBar">
+   <button class="miniNavBtn" id="garagePrevCar">◀</button>
+   <div>
+    <div id="garageCarName" style="font-size:15px;font-weight:1000;color:#ffe477">VIPER GT</div>
+    <div id="garageCarSpecs" style="font-size:10px;color:#9deaff">286 KM/H · HANDLING 2.15</div>
+   </div>
+   <button class="miniNavBtn" id="garageNextCar">▶</button>
   </div>
 
-  <div id="comboBanner">🔥 NEAR MISS x2! +40 🪙</div>
-
-  <div id="speedPanel">
-    <strong id="speedLarge">0</strong>
-    <span>KM/H</span>
-    <div id="nitroTrack"><div id="nitroFill"></div></div>
-    <span>NITRO BOOST</span>
+  <!-- Paid Car Repair Card -->
+  <div class="garageCard">
+   <div class="garageCardTop">
+    <span class="garageCardTitle">🛠️ CAR BODY & CHASSIS REPAIR</span>
+    <span class="garageLvlBadge" id="repairPctBadge" style="border-color:#43dc85;color:#8affbe">100% HEALTH</span>
+   </div>
+   <div class="healthTrack"><div class="healthFill" id="repairHealthBar"></div></div>
+   <div class="garageDesc" id="repairStatusDesc">Car is in 100% peak condition! High-speed collisions cause wear and reduce top speed.</div>
+   <button class="repairActionBtn" id="repairCarBtn">✅ CAR AT 100% (NO REPAIR NEEDED)</button>
   </div>
 
-  <div id="raceBottom">
-    <div class="group">
-      <button class="control" id="leftBtn">◀<small>LEFT</small></button>
-      <button class="control" id="rightBtn">▶<small>RIGHT</small></button>
-    </div>
-    <div class="group">
-      <button class="control" id="accelerateBtn">▲<small>GO</small></button>
-      <button class="control" id="brakeBtn">▼<small>BRAKE</small></button>
-      <button class="control" id="nitroBtn">⚡<small>NITRO</small></button>
-    </div>
+  <!-- Engine Upgrade Card -->
+  <div class="garageCard">
+   <div class="garageCardTop">
+    <span class="garageCardTitle">⚙️ ENGINE POWER UPGRADE</span>
+    <span class="garageLvlBadge" id="engineLvlBadge">LV. 1 / 6</span>
+   </div>
+   <div class="garageDesc" id="engineUpgradeDesc">Boosts Top Speed (+10 KM/H) & Acceleration (+7%) per level.</div>
+   <button class="upgradeActionBtn" id="upgradeEngineBtn">UPGRADE ENGINE (🪙 400)</button>
   </div>
 
-  <div id="countdown">3</div>
-  <div id="message"></div>
-
-  <div id="pauseOverlay">
-    <div class="panel">
-      <h2>RACE PAUSED</h2>
-      <button class="mainBtn" id="resumeBtn">RESUME RACE ▶</button>
-      <button class="secondary" id="restartBtn">RESTART LEVEL ↻</button>
-      <button class="secondary" id="backHomeBtn">BACK TO HOME 🏠</button>
-    </div>
+  <!-- Tyres Upgrade Card -->
+  <div class="garageCard">
+   <div class="garageCardTop">
+    <span class="garageCardTitle">🛞 RACING TYRES UPGRADE</span>
+    <span class="garageLvlBadge" id="tyresLvlBadge">LV. 1 / 6</span>
+   </div>
+   <div class="garageDesc" id="tyresUpgradeDesc">Boosts Steering Grip (+10%), Cornering Control & High-Speed Stability per level.</div>
+   <button class="upgradeActionBtn" id="upgradeTyresBtn">UPGRADE TYRES (🪙 350)</button>
   </div>
 
-  <div id="garageOverlay">
-    <div class="panel">
-      <div class="garageHeader">
-        <span style="font-size:15px;font-weight:1000;color:#8affbe;letter-spacing:.8px">🔧 REPAIR &amp; UPGRADE</span>
-        <span class="coinPill" id="garageCoinsVal">🪙 200</span>
-      </div>
+  <div id="garageToast"></div>
+  <button class="secondary" id="closeGarageBtn" style="margin-top:6px">DONE & BACK TO HOME ✓</button>
+ </div>
+</div>
 
-      <div class="garageCarBar">
-        <button class="miniNavBtn" id="garagePrevCar">◀</button>
-        <div>
-          <div id="garageCarName" style="font-size:16px;font-weight:1000;color:#ffe477">VIPER GT</div>
-          <div id="garageCarSpecs" style="font-size:10px;color:#9deaff">286 KM/H · HANDLING 2.15</div>
-        </div>
-        <button class="miniNavBtn" id="garageNextCar">▶</button>
-      </div>
-
-      <div class="garageCard">
-        <div class="garageCardTop">
-          <span class="garageCardTitle">🛠️ CAR BODY &amp; CHASSIS REPAIR</span>
-          <span class="garageLvlBadge" id="repairPctBadge">100% HEALTH</span>
-        </div>
-        <div class="healthTrack"><div class="healthFill" id="repairHealthBar"></div></div>
-        <div class="garageDesc" id="repairStatusDesc">Car is in 100% peak condition! High-speed collisions cause wear and reduce top speed.</div>
-        <button class="repairActionBtn" id="repairCarBtn">✅ CAR AT 100% (NO REPAIR NEEDED)</button>
-      </div>
-
-      <div class="garageCard">
-        <div class="garageCardTop">
-          <span class="garageCardTitle">⚙️ ENGINE POWER UPGRADE</span>
-          <span class="garageLvlBadge" id="engineLvlBadge">LV. 1 / 6</span>
-        </div>
-        <div class="garageDesc" id="engineUpgradeDesc">Boosts Top Speed (+10 KM/H) &amp; Acceleration (+7%) per level.</div>
-        <button class="upgradeActionBtn" id="upgradeEngineBtn">UPGRADE ENGINE (🪙 400)</button>
-      </div>
-
-      <div class="garageCard">
-        <div class="garageCardTop">
-          <span class="garageCardTitle">🛞 RACING TYRES UPGRADE</span>
-          <span class="garageLvlBadge" id="tyresLvlBadge">LV. 1 / 6</span>
-        </div>
-        <div class="garageDesc" id="tyresUpgradeDesc">Boosts Steering Grip (+10%), Cornering Control &amp; High-Speed Stability per level.</div>
-        <button class="upgradeActionBtn" id="upgradeTyresBtn">UPGRADE TYRES (🪙 350)</button>
-      </div>
-
-      <div id="garageToast"></div>
-      <button class="mainBtn" id="closeGarageBtn">DONE &amp; BACK TO HOME ✓</button>
-    </div>
+<!-- Settings Modal -->
+<div id="settingsOverlay">
+ <div class="panel">
+  <h2>⚙️ GAME SETTINGS</h2>
+  <div class="settingRow">
+   <div class="settingTitle"><span>AUDIO & ENGINE SOUND</span><span id="soundStateLabel">ON</span></div>
+   <button class="mainBtn" id="settingsSoundBtn" style="margin-top:2px">🔊 SOUND: ON</button>
   </div>
-
-  <div id="settingsOverlay">
-    <div class="panel">
-      <h2>⚙️ GAME SETTINGS</h2>
-      <div class="settingRow">
-        <div class="settingTitle">
-          <span>AUDIO &amp; ENGINE SOUND</span>
-          <span id="soundStateLabel" style="color:#43dc85">ON</span>
-        </div>
-        <button class="secondary" id="settingsSoundBtn" style="margin-top:0">🔊 SOUND: ON</button>
-      </div>
-
-      <div class="settingRow">
-        <div class="settingTitle">
-          <span>FTS / FPS &amp; PROCESSOR POWER</span>
-          <span id="fpsModeLabel" style="color:#ffe477">AUTO</span>
-        </div>
-        <div class="fpsGrid">
-          <button class="fpsOpt selected" id="fpsAuto">AUTO (CPU POWER)</button>
-          <button class="fpsOpt" id="fps30">30 FTS (BATTERY)</button>
-          <button class="fpsOpt" id="fps60">60 FTS (SMOOTH)</button>
-          <button class="fpsOpt" id="fps120">120 FTS (ULTRA)</button>
-        </div>
-        <p class="note" id="hardwareInfoText" style="margin-top:8px">Detecting mobile processor power...</p>
-      </div>
-
-      <button class="mainBtn" id="closeSettingsBtn">DONE &amp; CLOSE ✓</button>
-    </div>
+  <div class="settingRow">
+   <div class="settingTitle"><span>FTS / FPS & PROCESSOR POWER</span><span id="fpsModeLabel">AUTO</span></div>
+   <div class="fpsGrid">
+    <button class="fpsOpt selected" id="fpsAuto">AUTO (CPU POWER)</button>
+    <button class="fpsOpt" id="fps30">30 FTS (BATTERY)</button>
+    <button class="fpsOpt" id="fps60">60 FTS (SMOOTH)</button>
+    <button class="fpsOpt" id="fps120">120 FTS (ULTRA)</button>
+   </div>
+   <p class="note" id="hardwareInfoText" style="margin-top:7px">Detecting mobile processor power...</p>
   </div>
+  <button class="secondary" id="closeSettingsBtn">DONE & CLOSE ✓</button>
+ </div>
+</div>
 
-  <div id="overlay">
-    <div class="topHomeBar">
-      <div class="topLeftPills">
-        <span class="coinPill" id="homeCoinsBadge">🪙 200</span>
-        <span class="devicePill" id="homeDeviceBadge">⚡ AUTO FTS</span>
-      </div>
-      <div class="topRightBtns">
-        <button id="openGarageBtn">🔧 REPAIR &amp; UPGRADE</button>
-        <button id="openSettingsBtn">⚙️</button>
-      </div>
-    </div>
-
-    <div class="logo">NITRO RUSH</div>
-    <div class="subtitle">8-LANE GRAND HIGHWAY · 10 CARS</div>
-
-    <div class="panel" id="menuPanel">
-      <h2>CHOOSE YOUR SUPERCAR (8 CARS)</h2>
-      <div id="carColor"></div>
-      <div id="carName">VIPER GT</div>
-      <div id="carStats">TOP SPEED 286 KM/H · AGILE HANDLING</div>
-      <div id="carUpgradeSummary">⚙️ ENGINE LV.1 · 🛞 TYRES LV.1 · 🛡️ 100%</div>
-      <div class="options">
-        <button class="option" id="carPrev">◀ PREVIOUS</button>
-        <button class="option" id="carNext">NEXT ▶</button>
-      </div>
-
-      <button class="garageQuickBtn" id="panelGarageBtn">🔧 OPEN REPAIR &amp; UPGRADE GARAGE (ENGINE / TYRES)</button>
-
-      <h2>SELECT LEVEL (REPLAY ANY WON LEVEL)</h2>
-      <div id="difficultyBadge">LEVEL 1 · HARDCORE STAGE 1</div>
-      <div id="levelGrid"></div>
-      <div id="progressText">LEVEL 1 UNLOCKED · 50 LEVELS</div>
-
-      <div class="options">
-        <button class="option selected" id="laps3">3 LAPS</button>
-        <button class="option" id="laps5">5 LAPS</button>
-      </div>
-
-      <button class="mainBtn" id="startBtn">START LEVEL 1 ▶</button>
-      <p class="note">Hardcore 10-Car Grid! Draft behind rivals, score 🔥 Near-Miss Combos &amp; Upgrade your Engine/Tyres to win!</p>
-    </div>
-
-    <div class="panel" id="results">
-      <h2 id="resultHeading">RACE COMPLETE</h2>
-      <div class="resultBig" id="resultPosition">1ST</div>
-      <div class="rewardBanner" id="resultCoinsEarned">🪙 +550 COINS EARNED!</div>
-      <p id="resultText">YOU WIN!</p>
-      <p class="note" id="resultTime"></p>
-      <button class="mainBtn" id="nextBtn">1) NEXT LEVEL ▶</button>
-      <button class="secondary" id="menuBtn">2) BACK TO HOME 🏠</button>
-      <button class="tinyRetry" id="againBtn">↻ RETRY THIS LEVEL</button>
-    </div>
+<div id="overlay">
+ <div class="topHomeBar">
+  <div class="topLeftPills">
+   <div class="coinPill" id="homeCoinsBadge">🪙 200</div>
+   <div class="devicePill" id="homeDeviceBadge">⚡ AUTO FTS</div>
   </div>
+  <div class="topRightBtns">
+   <button id="openGarageBtn">🔧 REPAIR & UPGRADE</button>
+   <button id="openSettingsBtn">⚙️</button>
+  </div>
+ </div>
+ <div class="logo">NITRO RUSH</div><div class="subtitle">8-LANE GRAND HIGHWAY · 10 CARS</div>
+ <div class="panel" id="menuPanel">
+  <h2>CHOOSE YOUR SUPERCAR (8 CARS)</h2>
+  <div id="carColor"></div>
+  <div id="carName">VIPER GT</div>
+  <div id="carStats">TOP SPEED 286 KM/H · AGILE HANDLING</div>
+  <div id="carUpgradeSummary">⚙️ ENGINE LV.1 · 🛞 TYRES LV.1 · 🛡️ 100%</div>
+  <div class="options"><button class="option" id="carPrev">◀ PREVIOUS</button><button class="option" id="carNext">NEXT ▶</button></div>
+  <button class="garageQuickBtn" id="panelGarageBtn">🔧 OPEN REPAIR & UPGRADE GARAGE (ENGINE / TYRES)</button>
+  <h2>SELECT LEVEL (REPLAY ANY WON LEVEL)</h2>
+  <div id="difficultyBadge">LEVEL 1 · CHALLENGING STAGE 1</div>
+  <div id="progressText">LEVEL 1 UNLOCKED · 50 LEVELS</div>
+  <div id="levelGrid"></div>
+  <div class="options"><button class="option selected" id="laps3">3 LAPS</button><button class="option" id="laps5">5 LAPS</button></div>
+  <button class="mainBtn" id="startBtn">START LEVEL 1 ▶</button>
+  <p class="note">Open 8-Lane Highway! Draft behind rivals, score 🔥 Near-Miss Combos & switch 🎥 Camera Views!</p>
+ </div>
+ <div class="panel" id="results">
+  <h2 id="resultHeading">RACE COMPLETE</h2>
+  <div class="resultBig" id="resultPosition">1ST</div>
+  <div class="rewardBanner" id="resultCoinsEarned">🪙 +550 COINS EARNED!</div>
+  <h2 id="resultText">YOU WIN!</h2>
+  <p class="note" id="resultTime"></p>
+  <button class="mainBtn" id="nextBtn">1) NEXT LEVEL ▶</button>
+  <button class="secondary" id="backHomeBtn">2) BACK TO HOME 🏠</button>
+  <button class="tinyRetry" id="againBtn">↻ RETRY THIS LEVEL</button>
+ </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -530,10 +499,10 @@ function mat(c,r=.7,m=0){return new THREE.MeshStandardMaterial({color:c,roughnes
 function mesh(parent,g,m,x=0,y=0,z=0){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
 
 function getDifficultyInfo(lvl){
-  if(lvl<=12)return {tier:'HARDCORE · STAGE 1'};
-  if(lvl<=28)return {tier:'EXPERT · STAGE 2'};
-  if(lvl<=40)return {tier:'MASTER · STAGE 3'};
-  return {tier:'NIGHTMARE · FINALE'};
+  if(lvl<=12)return {tier:'CHALLENGING · STAGE 1'};
+  if(lvl<=28)return {tier:'HARD · STAGE 2'};
+  if(lvl<=40)return {tier:'PRO · STAGE 3'};
+  return {tier:'EXTREME · FINALE'};
 }
 
 // =========================================================================
@@ -883,7 +852,6 @@ function buildProEnvironment(){
         const kz=-CHUNK_LEN/2+(k+.5)*(CHUNK_LEN/8);
         mesh(g,new THREE.BoxGeometry(.95,.14,CHUNK_LEN/8),mat(k%2===0?0xd92638:0xf4f6f8,.5,.1),s*(ROAD_WIDTH/2+.48),.07,kz);
       }
-
       const apron=mesh(g,new THREE.PlaneGeometry(3.2,CHUNK_LEN),runoffMat,s*(ROAD_WIDTH/2+2.55),.015,0);
       apron.rotation.x=-PI/2;
       const gravel=mesh(g,new THREE.PlaneGeometry(3.5,CHUNK_LEN),gravelMat,s*(ROAD_WIDTH/2+5.9),.01,0);
@@ -1035,6 +1003,7 @@ function initAudio(){
     subOsc.connect(subGain);subGain.connect(engineFilter);
     midOsc.connect(midGain);midGain.connect(engineFilter);
     growlOsc.connect(growlGain);growlGain.connect(engineFilter);
+
     engineFilter.connect(engineGain);
     engineGain.connect(masterGain);
 
@@ -1137,7 +1106,7 @@ function playWinFanfare(){
 }
 
 // =========================================================================
-// 4-SPEED GEARBOX (MAXIMUM GEAR = 4)
+// 4-SPEED GEARBOX (MAXIMUM GEAR = 4 AS REQUESTED!)
 // =========================================================================
 function computeGearAndRpm(spd){
   const thresholds=[0,95,185,275,520];
@@ -1199,7 +1168,7 @@ function toggleSound(){
 }
 
 // =========================================================================
-// SCENE SETUP, HARDCORE 10-CAR RACE & COLLISION PHYSICS
+// SCENE SETUP, COMPETITIVE 10-CAR RACE & COLLISION PHYSICS
 // =========================================================================
 function build(){
   detectHardwarePower();
@@ -1430,18 +1399,18 @@ function updateLevelUI(){
 }
 
 $('laps3').onclick=()=>{totalLaps=3;$('laps3').classList.add('selected');$('laps5').classList.remove('selected')};
-$('laps5').onclick=()=>{totalLaps=5;$('laps5').classList.add('selected');$('laps3').classList.add('selected');$('laps3').classList.remove('selected')};
+$('laps5').onclick=()=>{totalLaps=5;$('laps5').classList.add('selected');$('laps3').classList.remove('selected')};
 
 // =========================================================================
-// HARDCORE WINNING DIFFICULTY CURVE (Levels 1 to 50)
+// INCREASED COMPETITIVE DIFFICULTY CURVE (Levels 1 to 50)
 // =========================================================================
 function levelAI(i){
-  // i = 0..8 (0-3 fast midfield, 4-6 aggressive challengers, 7-8 elite bosses)
-  // Level 1: 286 - 314 km/h (Faster than base Viper GT 286 — demands Nitro, Slipstream & clean Near-Misses!)
-  // Level 25: 334 - 362 km/h
-  // Level 50: 384 - 414 km/h (Requires upgraded Engine/Tyres, Drafting & flawless driving to win 1st!)
-  const base=284+level*2.0;
-  return base+i*3.2+Math.random()*3.5;
+  // i = 0..8 (0-3 midfield pack, 4-6 strong challengers, 7-8 elite podium rivals)
+  // Level 1: 274 - 297 km/h (Outpaces starter Viper GT 286 km/h base speed — demands Nitro & Drafting!)
+  // Level 25: 315 - 338 km/h
+  // Level 50: 358 - 382 km/h (Requires upgraded Engine/Tyres, Slipstream & Near-Misses to beat!)
+  const base=272+level*1.74;
+  return base+i*2.6+Math.random()*3.0;
 }
 
 function resetCars(){
@@ -1468,15 +1437,15 @@ function resetCars(){
 
   // 9 AI Rivals in staggered starting grid across the 34m 8-Lane Highway (10 cars total!)
   const gridSlots=[
-    {x:-10.5,z:-9.5},
-    {x: 10.5,z:-9.5},
-    {x: -6.3,z:-16.5},
-    {x:  6.3,z:-16.5},
-    {x:  0.0,z:-23.5},
-    {x:-12.6,z:-30.5},
-    {x: 12.6,z:-30.5},
-    {x: -6.3,z:-37.5},
-    {x:  6.3,z:-37.5}
+    {x:-10.5,z:-8.0},
+    {x: 10.5,z:-8.0},
+    {x: -6.3,z:-14.5},
+    {x:  6.3,z:-14.5},
+    {x:  0.0,z:-21.0},
+    {x:-12.6,z:-27.5},
+    {x: 12.6,z:-27.5},
+    {x: -6.3,z:-34.0},
+    {x:  6.3,z:-34.0}
   ];
 
   for(let i=0;i<9;i++){
@@ -1496,10 +1465,10 @@ function resetCars(){
       spin:0,
       stunTimer:0,
       nearMissCooldown:0,
-      nitro:68+i*4,
+      nitro:55+i*5,
       boosting:false,
       boostTimer:0,
-      laneTimer:1.0+Math.random()*1.4,
+      laneTimer:1.2+Math.random()*1.6,
       progress:-slot.z/LAP_LENGTH,
       speed:0,
       topSpeed:levelAI(i),
@@ -1594,7 +1563,7 @@ function updateGapTelemetry(){
   let nearestAhead=Infinity;
   let nearestBehind=Infinity;
   for(let i=0;i<ai.length;i++){
-    const diffMeters=Math.round(playerZ-ai[i].z);
+    const diffMeters=Math.round(playerZ-ai[i].z); // >0 means AI is ahead (more negative Z)
     if(diffMeters>0&&diffMeters<nearestAhead)nearestAhead=diffMeters;
     if(diffMeters<=0&&(-diffMeters)<nearestBehind)nearestBehind=-diffMeters;
   }
@@ -1811,15 +1780,15 @@ function resolveCarCollisions(dt){
         a.latVel-=pushDir*knockForce;
         a.roll=pushDir*.26;
         a.spin=pushDir*.22;
-        a.stunTimer=.42;
-        a.speed*=.94;
+        a.stunTimer=.52;
+        a.speed*=.90;
 
-        latVel=pushDir*Math.max(7.5,playerSideForce*.5);
+        latVel=pushDir*Math.max(6.5,playerSideForce*.45);
         playerRoll=-pushDir*.18;
         playerSpin=-pushDir*.12;
-        speed=Math.max(30,speed*.90);
+        speed=Math.max(30,speed*.95);
 
-        applyCarDamage(3.2);
+        applyCarDamage(2.5);
         shakeTime=.18;
         shakeIntensity=clamp(knockForce/45,.15,.45);
         spawnSparks(midX,.65,midZ,12);
@@ -1827,20 +1796,21 @@ function resolveCarCollisions(dt){
       } else {
         const playerBehind=dz>=0;
         const sep=overlapZ*.54+.08;
+
         if(playerBehind){
           playerZ+=sep;
           a.z-=sep;
           const relSpd=Math.max(15,speed-a.speed);
-          a.speed=Math.min(a.topSpeed+95,a.speed+relSpd*.55);
+          a.speed=Math.min(a.topSpeed+90,a.speed+relSpd*.5);
           a.pitch=-.09;
           a.spin=(dx>=0?-1:1)*.18;
           a.latVel+=(dx>=0?-1:1)*clamp(relSpd*.18,4,15);
-          a.stunTimer=.38;
+          a.stunTimer=.48;
 
-          speed=Math.max(25,speed-relSpd*.56);
+          speed=Math.max(25,speed-relSpd*.44);
           playerPitch=.07;
 
-          applyCarDamage(clamp(relSpd/14,2.5,6.5));
+          applyCarDamage(clamp(relSpd/16,2.0,5.5));
           shakeTime=.24;
           shakeIntensity=clamp(relSpd/120,.2,.55);
           spawnSparks(midX,.65,midZ,16);
@@ -1849,15 +1819,15 @@ function resolveCarCollisions(dt){
           playerZ-=sep;
           a.z+=sep;
           const relSpd=Math.max(15,a.speed-speed);
-          speed+=relSpd*.40;
+          speed+=relSpd*.42;
           playerPitch=-.08;
           latVel+=(dx>=0?1:-1)*4.5;
 
-          a.speed=Math.max(30,a.speed-relSpd*.45);
+          a.speed=Math.max(30,a.speed-relSpd*.5);
           a.pitch=.08;
-          a.stunTimer=.35;
+          a.stunTimer=.45;
 
-          applyCarDamage(3.0);
+          applyCarDamage(2.5);
           shakeTime=.2;
           shakeIntensity=.3;
           spawnSparks(midX,.65,midZ,14);
@@ -1874,11 +1844,11 @@ function resolveCarCollisions(dt){
       const bonus=nearMissCombo*20;
       coins+=bonus;
       raceBonusCoins+=bonus;
-      nitro=Math.min(100,nitro+11);
+      nitro=Math.min(100,nitro+12);
       syncCoinsUI();
       playTone(620+nearMissCombo*65,.12,'triangle',.12,0);
       playTone(880+nearMissCombo*65,.15,'triangle',.12,.06);
-      $('comboBanner').textContent='🔥 NEAR MISS x'+nearMissCombo+'! +'+bonus+' 🪙 +11% NITRO';
+      $('comboBanner').textContent='🔥 NEAR MISS x'+nearMissCombo+'! +'+bonus+' 🪙  +12% NITRO';
       $('comboBanner').style.display='block';
       comboBannerTimer=1.8;
     }
@@ -1903,20 +1873,20 @@ function resolveCarCollisions(dt){
           b.latVel-=dir*8;
           a.roll=-dir*.16;
           b.roll=dir*.16;
-          a.speed*=.98;
-          b.speed*=.98;
+          a.speed*=.97;
+          b.speed*=.97;
         } else {
           const aBehind=dz>=0;
           const sep=overlapZ*.52+.05;
           if(aBehind){
             a.z+=sep;b.z-=sep;
             b.speed+=Math.max(8,(a.speed-b.speed)*.4);
-            a.speed*=.94;
+            a.speed*=.92;
             b.pitch=-.06;a.pitch=.06;
           } else {
             b.z+=sep;a.z-=sep;
             a.speed+=Math.max(8,(b.speed-a.speed)*.4);
-            b.speed*=.94;
+            b.speed*=.92;
             a.pitch=-.06;b.pitch=.06;
           }
         }
@@ -1955,13 +1925,13 @@ function updatePlayer(dt){
   updateWindLines(dt,(drafting||boost)&&speed>150);
 
   let accelerating=go||boost;
-  let maxSpd=st.effectiveMax+Math.min(32,level*.6)+(drafting?24:0);
+  let maxSpd=st.effectiveMax+Math.min(35,level*.65)+(drafting?24:0);
 
-  if(boost)nitro=Math.max(0,nitro-27*dt);
-  else nitro=Math.min(100,nitro+(drafting?13.5:8.5)*dt);
+  if(boost)nitro=Math.max(0,nitro-23*dt);
+  else nitro=Math.min(100,nitro+(drafting?14.0:10)*dt);
 
   if(accelerating){
-    speed=Math.min(boost?maxSpd+102:maxSpd,speed+(boost?st.effectiveAcc*1.90:st.effectiveAcc)*dt);
+    speed=Math.min(boost?maxSpd+104:maxSpd,speed+(boost?st.effectiveAcc*1.92:st.effectiveAcc)*dt);
   }else{
     speed=Math.max(0,speed-26*dt);
   }
@@ -1975,9 +1945,9 @@ function updatePlayer(dt){
   const maxLat=ROAD_WIDTH*.455;
   lateral=clamp(lateral+latVel*dt,-maxLat,maxLat);
   if(Math.abs(lateral)>ROAD_WIDTH*.425){
-    const curbPenalty=Math.max(40,95-(up.tyres-1)*10);
+    const curbPenalty=Math.max(35,90-(up.tyres-1)*10);
     speed=Math.max(0,speed-curbPenalty*dt);
-    applyCarDamage(1.6*dt);
+    applyCarDamage(1.4*dt);
   }
 
   // Dynamic Suspension Squat under Nitro & Nose Dive under Braking
@@ -2026,59 +1996,58 @@ function updatePlayer(dt){
 
 function updateAI(dt){
   const maxLat=ROAD_WIDTH*.455;
-  // Aggressive High-Torque Launch Acceleration
-  const accelRate=3.85+Math.min(1.65,level*.032);
+  // Strong Competitive Launch Acceleration
+  const accelRate=3.15+Math.min(1.4,level*.025);
 
   ai.forEach((a,idx)=>{
     if(a.stunTimer>0)a.stunTimer-=dt;
 
-    // Relentless Competitive AI Nitro Boosts
+    // Aggressive Competitive AI Nitro Boosts
     if(!a.boosting){
-      a.nitro=Math.min(100,a.nitro+(10.5+level*.18)*dt);
-      const behindPlayer=(a.z-playerZ)>4;
-      const triggerChance=(0.24+level*.012+(behindPlayer?.26:0))*dt;
-      if(a.nitro>42&&raceTime>1.3&&Math.random()<triggerChance){
+      a.nitro=Math.min(100,a.nitro+(8.5+level*.14)*dt);
+      const behindPlayer=(a.z-playerZ)>6;
+      const triggerChance=(0.16+level*.009+(behindPlayer?.18:0))*dt;
+      if(a.nitro>48&&raceTime>1.8&&Math.random()<triggerChance){
         a.boosting=true;
-        a.boostTimer=1.6+Math.min(1.6,level*.03);
+        a.boostTimer=1.35+Math.min(1.4,level*.026);
       }
     } else {
       a.boostTimer-=dt;
-      a.nitro=Math.max(0,a.nitro-23*dt);
+      a.nitro=Math.max(0,a.nitro-26*dt);
       if(a.boostTimer<=0||a.nitro<=0)a.boosting=false;
     }
 
-    // Strong Tactical Rubberband Catch-Up by Top Challengers & Boss Rivals
+    // Tactical Catch-Up by Top Challengers & Podium Rivals
     const gapBehindPlayer=a.z-playerZ;
     let catchupBonus=0;
-    if(gapBehindPlayer>12&&a.skill>=2){
-      catchupBonus=Math.min(36+level*.52,gapBehindPlayer*.34);
+    if(gapBehindPlayer>18&&a.skill>=3){
+      catchupBonus=Math.min(26+level*.42,gapBehindPlayer*.26);
     }
 
-    const boostBonus=a.boosting?(46+Math.min(34,level*.65)):0;
-    const targetSpd=(a.topSpeed+catchupBonus+boostBonus)*(0.99+Math.sin(raceTime*1.6+idx)*.02);
+    const boostBonus=a.boosting?(38+Math.min(28,level*.55)):0;
+    const targetSpd=(a.topSpeed+catchupBonus+boostBonus)*(0.985+Math.sin(raceTime*1.6+idx)*.025);
     a.speed=lerp(a.speed,targetSpd,Math.min(1,dt*accelRate));
 
     let mps=a.speed*0.42;
     a.z-=mps*dt;
     a.progress=(-a.z)/LAP_LENGTH;
 
-    // Intelligent Lane Switching & Defensive Blocking across 8 Open Lanes
+    // Intelligent Lane Switching across 8 Open Lanes
     a.laneTimer-=dt;
     if(a.laneTimer<=0&&a.stunTimer<=0){
-      a.laneTimer=1.1+Math.random()*1.5;
-      if(level>=2&&a.skill>=3&&Math.abs(a.z-playerZ)<32&&Math.random()<.48){
-        // Defensive lane positioning near player
-        a.targetX=clamp(lateral+(Math.random()>.5?2.5:-2.5),-maxLat*.88,maxLat*.88);
+      a.laneTimer=1.35+Math.random()*1.9;
+      if(level>=6&&a.skill>=4&&Math.abs(a.z-playerZ)<26&&Math.random()<.36){
+        a.targetX=clamp(lateral+(Math.random()>.5?3.6:-3.6),-maxLat*.88,maxLat*.88);
       } else {
         const candidate=LANES_8[Math.floor(Math.random()*LANES_8.length)];
-        if(Math.abs(candidate-lateral)>2.8||Math.abs(a.z-playerZ)>14){
+        if(Math.abs(candidate-lateral)>3.2||Math.abs(a.z-playerZ)>16){
           a.targetX=candidate;
         }
       }
     }
 
-    const steerPull=(a.targetX-a.x)*4.5;
-    a.latVel=lerp(a.latVel,a.stunTimer>0?a.latVel*.92:steerPull,Math.min(1,dt*7.4));
+    const steerPull=(a.targetX-a.x)*4.1;
+    a.latVel=lerp(a.latVel,a.stunTimer>0?a.latVel*.92:steerPull,Math.min(1,dt*6.8));
     a.x=clamp(a.x+a.latVel*dt,-maxLat,maxLat);
     if(Math.abs(a.x)>=maxLat*.98)a.latVel*=-.5;
 
@@ -2091,6 +2060,7 @@ function updateAI(dt){
     a.car.group.rotation.y=-a.latVel*.022+a.spin;
     a.car.group.rotation.z=-a.latVel*.012+a.roll;
     a.car.wheels.forEach(w=>w.rotation.x-=mps*dt*2.4);
+
     a.car.flames.forEach((fl,fIdx)=>{
       fl.visible=a.boosting;
       if(a.boosting)fl.scale.set(1,0.8+Math.sin(performance.now()*.045+fIdx)*.25,1);
