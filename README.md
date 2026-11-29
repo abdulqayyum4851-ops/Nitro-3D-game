@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>NITRO RUSH 3D — Realistic Circuit</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none}
@@ -39,6 +39,58 @@ button:active{transform:scale(.94);background:#00c9e8;color:#00131b}
 #pauseOverlay{display:none;position:absolute;inset:0;background:#020817df;z-index:9;align-items:center;justify-content:center}
 #pauseOverlay .panel{max-width:320px}
 @media(max-width:390px){#hud{padding:7px 3px;gap:2px}.stat{min-width:35px}.lbl{font-size:8px}.control{width:61px;height:65px}#nitroBtn{width:70px;height:75px}#raceBottom{padding:0 7px}}
+
+/* COMPLETE MOBILE / APK MENU LAYOUT FIX */
+#overlay {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+#overlay > .logo {
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+#overlay > .subtitle {
+  flex: 0 0 auto;
+}
+#menuPanel, #results {
+  flex: 0 0 auto;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+#startBtn {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-height: 48px;
+  position: relative;
+  z-index: 20;
+  touch-action: manipulation;
+}
+#overlay button {
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+@media (max-height: 700px) and (orientation: landscape) {
+  #overlay { padding-top: 8px; padding-bottom: 18px; }
+  .logo { font-size: 34px; letter-spacing: -2px; }
+  .subtitle { margin: 2px 0 8px; letter-spacing: 3px; }
+  .panel { padding: 10px; width: min(93vw, 560px); }
+  .panel h2 { font-size: 14px; margin: 5px; }
+  .options { gap: 6px; margin: 6px 0; }
+  .option { padding: 9px 5px; }
+  #carColor { height: 24px; }
+  #carName { margin: 5px; font-size: 17px; }
+  .mainBtn { padding: 12px; margin-top: 7px; }
+  .note { margin-top: 7px; font-size: 9px; }
+}
+
 </style>
 </head>
 <body>
