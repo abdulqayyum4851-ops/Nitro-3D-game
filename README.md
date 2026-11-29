@@ -12,25 +12,31 @@ canvas{display:block}
 button{color:#fff;background:#071b30e8;border:1px solid #55dfff;border-radius:12px;font-weight:900;cursor:pointer;transition:transform .08s,background .12s,box-shadow .12s}
 button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 #game{position:fixed;inset:0}
-#hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96%;max-width:780px;display:none;justify-content:space-between;align-items:center;gap:4px;background:linear-gradient(180deg,#081829eb,#05101ce6);border:1px solid #55dfff88;border-radius:16px;padding:8px 10px;z-index:5;backdrop-filter:blur(12px);box-shadow:0 8px 25px #0008}
-.stat{text-align:center;min-width:40px}
-.val{font-size:clamp(14px,3.8vw,21px);font-weight:1000}
+#hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96%;max-width:820px;display:none;justify-content:space-between;align-items:center;gap:4px;background:linear-gradient(180deg,#081829eb,#05101ce6);border:1px solid #55dfff88;border-radius:16px;padding:8px 10px;z-index:5;backdrop-filter:blur(12px);box-shadow:0 8px 25px #0008}
+.stat{text-align:center;min-width:38px}
+.val{font-size:clamp(14px,3.6vw,20px);font-weight:1000}
 .lbl{font-size:8px;color:#9deaff;letter-spacing:1px;margin-top:2px}
 #speed{color:#00e5ff}
 #position{color:#ffe477}
 #gearHud{color:#43dc85}
-.hudActions{display:flex;gap:5px;align-items:center}
-.hudBtn{padding:8px 10px;font-size:13px;border-radius:10px}
+.hudActions{display:flex;gap:4px;align-items:center}
+.hudBtn{padding:7px 9px;font-size:12px;border-radius:10px}
+#camHudBtn{border-color:#00e5ff;color:#8af3ff;background:#08243ce8;font-size:10px;letter-spacing:.4px}
 #homeHudBtn{border-color:#ffb52e;color:#ffd97d;background:#2a1b06e8}
 
-/* Live FTS & Car Condition Gameplay Badges */
-#telemetryRow{display:none;position:absolute;top:66px;left:14px;right:14px;z-index:6;justify-content:space-between;align-items:center;pointer-events:none}
-#ftsBadge,#condBadge{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#07192be6,#040e19eb);border:1px solid #43dc8599;border-radius:12px;padding:6px 11px;box-shadow:0 4px 16px #0009;backdrop-filter:blur(8px)}
+/* Live FTS, Rival Gap & Car Condition Gameplay Badges */
+#telemetryRow{display:none;position:absolute;top:66px;left:12px;right:12px;z-index:6;justify-content:space-between;align-items:center;gap:6px;pointer-events:none}
+.telePill{display:flex;align-items:center;gap:5px;background:linear-gradient(180deg,#07192be6,#040e19eb);border:1px solid #43dc8599;border-radius:12px;padding:5px 10px;box-shadow:0 4px 16px #0009;backdrop-filter:blur(8px)}
 #ftsDot{width:8px;height:8px;border-radius:50%;background:#43dc85;box-shadow:0 0 8px #43dc85}
-#ftsVal{font-size:13px;font-weight:1000;color:#43dc85;letter-spacing:.5px}
-#ftsTierTag{font-size:9px;font-weight:900;color:#9deaff;letter-spacing:.8px;border-left:1px solid #55dfff44;padding-left:6px}
+#ftsVal{font-size:12px;font-weight:1000;color:#43dc85;letter-spacing:.5px}
+#ftsTierTag{font-size:9px;font-weight:900;color:#9deaff;letter-spacing:.6px;border-left:1px solid #55dfff44;padding-left:5px}
+#gapBadge{border-color:#ffb52e88}
+#gapHudVal{font-size:11px;font-weight:1000;color:#ffe477;letter-spacing:.4px}
 #condBadge{border-color:#00e5ff88}
-#condHudVal{font-size:13px;font-weight:1000;color:#75f3ff}
+#condHudVal{font-size:12px;font-weight:1000;color:#75f3ff}
+
+/* Dynamic Slipstream / Near-Miss Combo Pill */
+#comboBanner{display:none;position:absolute;top:104px;left:50%;transform:translateX(-50%);z-index:7;background:linear-gradient(90deg,#2d1804ee,#472406ee);border:1px solid #ffb52e;border-radius:18px;padding:5px 14px;font-size:12px;font-weight:1000;color:#ffe477;box-shadow:0 0 18px #ffb52e55;letter-spacing:.6px;white-space:nowrap;pointer-events:none}
 
 #raceBottom{position:absolute;bottom:15px;left:0;right:0;display:none;justify-content:space-between;padding:0 14px;align-items:end;z-index:5;pointer-events:none}
 .group{display:flex;gap:8px;pointer-events:auto}
@@ -44,7 +50,7 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 #nitroTrack{height:8px;width:126px;background:#142536;border:1px solid #35678a;border-radius:10px;overflow:hidden;margin-top:6px;margin-left:auto}
 #nitroFill{height:100%;width:100%;background:linear-gradient(90deg,#00aaff,#ffb52e,#fff2a6)}
 #countdown{display:none;position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-size:96px;font-weight:1000;text-shadow:0 0 35px #00eaff,0 4px 15px #000;z-index:8}
-#message{display:none;position:absolute;top:23%;left:50%;transform:translateX(-50%);font-size:16px;font-weight:1000;color:#ffe477;text-shadow:0 2px 15px #000;z-index:8;white-space:nowrap;letter-spacing:.8px;background:#061628dd;padding:7px 15px;border-radius:20px;border:1px solid #ffe47788}
+#message{display:none;position:absolute;top:24%;left:50%;transform:translateX(-50%);font-size:15px;font-weight:1000;color:#ffe477;text-shadow:0 2px 15px #000;z-index:8;white-space:nowrap;letter-spacing:.7px;background:#061628e3;padding:7px 15px;border-radius:20px;border:1px solid #ffe47788}
 #overlay{position:absolute;inset:0;z-index:10;display:flex;justify-content:flex-start;align-items:center;flex-direction:column;text-align:center;padding:12px 15px 24px;background:radial-gradient(ellipse at center,#17344ddd,#030713f7 78%);overflow-y:auto;overscroll-behavior:contain}
 .topHomeBar{width:min(94vw,470px);display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
 .topLeftPills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -71,7 +77,7 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 .note{font-size:10px;color:#a9c0d0;line-height:1.55;margin-top:9px}
 #results{display:none}
 .resultBig{font-size:50px;color:#ffe477;font-weight:1000;margin:4px 0}
-.rewardBanner{display:inline-block;padding:7px 16px;margin:6px 0;border-radius:20px;font-size:14px;font-weight:1000;color:#ffe477;background:#2b1e06;border:1px solid #ffb52e;box-shadow:0 0 16px #ffb52e44}
+.rewardBanner{display:inline-block;padding:7px 16px;margin:6px 0;border-radius:20px;font-size:13px;font-weight:1000;color:#ffe477;background:#2b1e06;border:1px solid #ffb52e;box-shadow:0 0 16px #ffb52e44}
 
 /* Pause, Settings & Garage Overlays */
 #pauseOverlay,#settingsOverlay,#garageOverlay{display:none;position:absolute;inset:0;background:#020817eb;z-index:12;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
@@ -104,17 +110,19 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 .level.done{border-color:#43dc85;color:#8affbe;background:#0b2b22cc}
 .level.activeLvl{border:2px solid #ffe477;background:#ffb52e33;color:#fff;box-shadow:0 0 12px #ffb52e77}
 #progressText{font-size:11px;color:#9deaff;margin:5px}
-#difficultyBadge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:900;letter-spacing:1.2px;background:#00e5ff22;border:1px solid #00e5ff;color:#8af3ff;margin-bottom:4px}
+#difficultyBadge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:900;letter-spacing:1.2px;background:#ffb52e22;border:1px solid #ffb52e;color:#ffe477;margin-bottom:4px}
 .lockedNext{opacity:.55;background:linear-gradient(100deg,#25384a,#364f66);color:#b9d4e8;border-color:#5b7d99}
 @media(max-width:440px){
-  #hud{padding:6px 6px;gap:2px}
-  .stat{min-width:34px}
-  .val{font-size:14px}
-  .lbl{font-size:7px;letter-spacing:.4px}
-  .hudBtn{padding:6px 8px;font-size:12px}
-  #telemetryRow{top:58px;left:10px;right:10px}
-  #ftsBadge,#condBadge{padding:5px 8px}
-  #ftsVal,#condHudVal{font-size:12px}
+  #hud{padding:6px 5px;gap:2px}
+  .stat{min-width:31px}
+  .val{font-size:13px}
+  .lbl{font-size:7px;letter-spacing:.3px}
+  .hudBtn{padding:6px 7px;font-size:11px}
+  #camHudBtn{font-size:9px;padding:6px 6px}
+  #telemetryRow{top:56px;left:8px;right:8px}
+  .telePill{padding:4px 7px}
+  #ftsVal,#condHudVal{font-size:11px}
+  #gapHudVal{font-size:10px}
   .group{gap:5px}
   .control{width:55px;height:64px;font-size:20px}
   #nitroBtn{width:60px;height:72px}
@@ -132,24 +140,31 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
  <div class="stat"><div class="val" id="timer">00:00</div><div class="lbl">TIME</div></div>
  <div class="stat"><div class="val" id="speed">0</div><div class="lbl">KM/H</div></div>
  <div class="hudActions">
+  <button class="hudBtn" id="camHudBtn" title="Switch Camera View">🎥 CHASE</button>
   <button class="hudBtn" id="homeHudBtn" title="Back to Home">🏠</button>
   <button class="hudBtn" id="soundBtn" title="Sound Toggle">🔊</button>
   <button class="hudBtn" id="pauseBtn" title="Pause">Ⅱ</button>
  </div>
 </div>
 
-<!-- Live FTS & Car Condition Telemetry Row during gameplay -->
+<!-- Live FTS, Rival Gap & Car Condition Telemetry Row during gameplay -->
 <div id="telemetryRow">
- <div id="ftsBadge">
+ <div class="telePill" id="ftsBadge">
   <span id="ftsDot"></span>
   <span id="ftsVal">60 FTS</span>
   <span id="ftsTierTag">AUTO</span>
  </div>
- <div id="condBadge">
-  <span style="font-size:12px">🛡️</span>
+ <div class="telePill" id="gapBadge">
+  <span style="font-size:11px">🏁</span>
+  <span id="gapHudVal">GAP: 0m</span>
+ </div>
+ <div class="telePill" id="condBadge">
+  <span style="font-size:11px">🛡️</span>
   <span id="condHudVal">100%</span>
  </div>
 </div>
+
+<div id="comboBanner">🔥 NEAR MISS x2! +40 🪙</div>
 
 <div id="speedPanel"><strong id="speedLarge">0</strong><span>KM/H</span><div id="nitroTrack"><div id="nitroFill"></div></div><span>NITRO BOOST</span></div>
 <div id="raceBottom">
@@ -191,7 +206,7 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
     <span class="garageLvlBadge" id="repairPctBadge" style="border-color:#43dc85;color:#8affbe">100% HEALTH</span>
    </div>
    <div class="healthTrack"><div class="healthFill" id="repairHealthBar"></div></div>
-   <div class="garageDesc" id="repairStatusDesc">Car is in 100% peak condition! Collisions & road barriers cause wear and reduce speed.</div>
+   <div class="garageDesc" id="repairStatusDesc">Car is in 100% peak condition! High-speed collisions cause wear and reduce top speed.</div>
    <button class="repairActionBtn" id="repairCarBtn">✅ CAR AT 100% (NO REPAIR NEEDED)</button>
   </div>
 
@@ -211,7 +226,7 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
     <span class="garageCardTitle">🛞 RACING TYRES UPGRADE</span>
     <span class="garageLvlBadge" id="tyresLvlBadge">LV. 1 / 6</span>
    </div>
-   <div class="garageDesc" id="tyresUpgradeDesc">Boosts Steering Grip (+10%), Oil-Slick Recovery & Cornering Control per level.</div>
+   <div class="garageDesc" id="tyresUpgradeDesc">Boosts Steering Grip (+10%), Cornering Control & High-Speed Stability per level.</div>
    <button class="upgradeActionBtn" id="upgradeTyresBtn">UPGRADE TYRES (🪙 350)</button>
   </div>
 
@@ -263,12 +278,12 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
   <div class="options"><button class="option" id="carPrev">◀ PREVIOUS</button><button class="option" id="carNext">NEXT ▶</button></div>
   <button class="garageQuickBtn" id="panelGarageBtn">🔧 OPEN REPAIR & UPGRADE GARAGE (ENGINE / TYRES)</button>
   <h2>SELECT LEVEL (REPLAY ANY WON LEVEL)</h2>
-  <div id="difficultyBadge">LEVEL 1 · MODERATE CHALLENGE</div>
+  <div id="difficultyBadge">LEVEL 1 · CHALLENGING STAGE 1</div>
   <div id="progressText">LEVEL 1 UNLOCKED · 50 LEVELS</div>
   <div id="levelGrid"></div>
   <div class="options"><button class="option selected" id="laps3">3 LAPS</button><button class="option" id="laps5">5 LAPS</button></div>
   <button class="mainBtn" id="startBtn">START LEVEL 1 ▶</button>
-  <p class="note">Dodge 🚧 Road Barriers, Hazard Barrels & 🛢️ Oil Slicks on the 8-Lane Highway! Win 1st for 🪙 Coins.</p>
+  <p class="note">Open 8-Lane Highway! Draft behind rivals, score 🔥 Near-Miss Combos & switch 🎥 Camera Views!</p>
  </div>
  <div class="panel" id="results">
   <h2 id="resultHeading">RACE COMPLETE</h2>
@@ -351,11 +366,20 @@ function getTyresUpgradeCost(tyreLvl){
 
 let speed=0,nitro=100,raceTime=0,progress=0,lap=1,playerZ=0,lateral=0,latVel=0;
 let playerPitch=0,playerRoll=0,playerSpin=0,shakeTime=0,shakeIntensity=0,lastCrashSound=0;
-let oilSlipTimer=0,oilSlipDir=1;
 let countdown=3,lastCountInt=4,messageTime=0,finished=false,selectedLevel=1;
 let held={left:false,right:false,accelerate:false,brake:false,nitro:false},keys={};
 
-// WIDENED 8-LANE GRAND HIGHWAY & LONGER LAP TRACK
+// =========================================================================
+// ADVANCED FEATURES STATE: Camera Modes, Near-Miss Combo, Slipstream & Theme
+// =========================================================================
+const CAM_MODES=['CHASE','HOOD','FAR'];
+let camModeIdx=0;
+let nearMissCombo=0,nearMissTimer=0,raceBonusCoins=0,comboBannerTimer=0;
+let prevBoostActive=false,exhaustPopTimer=0;
+let windLines=[];
+let currentAtmosphere='DAY';
+
+// WIDENED 8-LANE GRAND HIGHWAY & LONGER LAP TRACK (NO STREET BARRIERS!)
 const ROAD_WIDTH=34;
 const LAP_LENGTH=1500;
 const CHUNK_LEN=48;
@@ -363,13 +387,6 @@ const NUM_CHUNKS=26;
 const LANES_8=[-14.7,-10.5,-6.3,-2.1,2.1,6.3,10.5,14.7];
 let chunks=[],gantries=[],skyDome=null,distantMountains=[];
 let sparks=[];
-
-// =========================================================================
-// DYNAMIC ROAD OBSTACLES & TRACK HAZARDS POOL
-// =========================================================================
-let roadHazards=[];
-let nextWaveZ=-150;
-let lastWaveIndex=0;
 
 // =========================================================================
 // HARDWARE PROCESSOR DETECTION & ADAPTIVE FTS / FPS ENGINE
@@ -482,10 +499,85 @@ function mat(c,r=.7,m=0){return new THREE.MeshStandardMaterial({color:c,roughnes
 function mesh(parent,g,m,x=0,y=0,z=0){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
 
 function getDifficultyInfo(lvl){
-  if(lvl<=12)return {tier:'MODERATE · STAGE 1'};
-  if(lvl<=28)return {tier:'MODERATE · STAGE 2'};
-  if(lvl<=40)return {tier:'MODERATE+ · STAGE 3'};
-  return {tier:'MODERATE PRO · FINALE'};
+  if(lvl<=12)return {tier:'CHALLENGING · STAGE 1'};
+  if(lvl<=28)return {tier:'HARD · STAGE 2'};
+  if(lvl<=40)return {tier:'PRO · STAGE 3'};
+  return {tier:'EXTREME · FINALE'};
+}
+
+// =========================================================================
+// DYNAMIC TIME-OF-DAY ATMOSPHERE ENGINE (SUNNY DAY / GOLDEN SUNSET / NEON NIGHT)
+// =========================================================================
+function getLevelAtmosphere(lvl){
+  const cycle=lvl%3;
+  if(cycle===1)return 'DAY';
+  if(cycle===2)return 'SUNSET';
+  return 'NIGHT';
+}
+
+function makeSkyTexture(mode){
+  const c=document.createElement('canvas');c.width=32;c.height=256;
+  const ctx=c.getContext('2d');
+  const sg=ctx.createLinearGradient(0,0,0,256);
+  if(mode==='DAY'){
+    sg.addColorStop(0,'#1b4f82');
+    sg.addColorStop(0.42,'#5899c9');
+    sg.addColorStop(0.55,'#b8ddf2');
+    sg.addColorStop(0.62,'#ffe3b8');
+    sg.addColorStop(1,'#385936');
+  } else if(mode==='SUNSET'){
+    sg.addColorStop(0,'#1f1638');
+    sg.addColorStop(0.32,'#6b275a');
+    sg.addColorStop(0.50,'#d9534f');
+    sg.addColorStop(0.60,'#ffae42');
+    sg.addColorStop(1,'#291d2b');
+  } else {
+    sg.addColorStop(0,'#040814');
+    sg.addColorStop(0.40,'#0a1930');
+    sg.addColorStop(0.56,'#132e4f');
+    sg.addColorStop(0.64,'#1c476e');
+    sg.addColorStop(1,'#09131f');
+  }
+  ctx.fillStyle=sg;ctx.fillRect(0,0,32,256);
+  return new THREE.CanvasTexture(c);
+}
+
+function applyLevelAtmosphere(lvl){
+  currentAtmosphere=getLevelAtmosphere(lvl);
+  if(!scene||!skyDome)return;
+
+  if(skyDome.material.map)skyDome.material.map.dispose();
+  skyDome.material.map=makeSkyTexture(currentAtmosphere);
+  skyDome.material.needsUpdate=true;
+
+  if(currentAtmosphere==='DAY'){
+    scene.background=new THREE.Color(0x8ec4e6);
+    scene.fog=new THREE.FogExp2(0x9bcbe8,.0019);
+    hemiLight.color.setHex(0xe4f5ff);
+    hemiLight.groundColor.setHex(0x355230);
+    hemiLight.intensity=1.35;
+    sunLight.color.setHex(0xffedd2);
+    sunLight.intensity=2.35;
+    renderer.toneMappingExposure=1.12;
+  } else if(currentAtmosphere==='SUNSET'){
+    scene.background=new THREE.Color(0xd96b43);
+    scene.fog=new THREE.FogExp2(0xc95f3c,.0021);
+    hemiLight.color.setHex(0xffb88c);
+    hemiLight.groundColor.setHex(0x2d1e2f);
+    hemiLight.intensity=1.15;
+    sunLight.color.setHex(0xff944d);
+    sunLight.intensity=2.5;
+    renderer.toneMappingExposure=1.08;
+  } else {
+    scene.background=new THREE.Color(0x081326);
+    scene.fog=new THREE.FogExp2(0x0a1930,.0023);
+    hemiLight.color.setHex(0x5288c4);
+    hemiLight.groundColor.setHex(0x0b1624);
+    hemiLight.intensity=0.85;
+    sunLight.color.setHex(0x88b8ff);
+    sunLight.intensity=1.15;
+    renderer.toneMappingExposure=1.22;
+  }
 }
 
 // 8-LANE WIDE HIGHWAY ASPHALT TEXTURE
@@ -498,7 +590,6 @@ function makeAsphaltTexture(){
     ctx.fillStyle='rgb('+v+','+(v+3)+','+(v+8)+')';
     ctx.fillRect(Math.random()*512,Math.random()*512,2,2);
   }
-  // Subtle tire wear tracks across all 8 lanes
   [41,103,165,226,286,347,409,471].forEach(lx=>{
     const grad=ctx.createLinearGradient(lx-18,0,lx+18,0);
     grad.addColorStop(0,'rgba(10,13,18,0)');
@@ -506,15 +597,12 @@ function makeAsphaltTexture(){
     grad.addColorStop(1,'rgba(10,13,18,0)');
     ctx.fillStyle=grad;ctx.fillRect(lx-18,0,36,512);
   });
-  // Solid white outer highway lines
   ctx.fillStyle='#eef4f8';
   ctx.fillRect(8,0,6,512);
   ctx.fillRect(498,0,6,512);
-  // Double amber center divider separating 4 left lanes & 4 right lanes
   ctx.fillStyle='#f5b82e';
   ctx.fillRect(252,0,3,512);
   ctx.fillRect(257,0,3,512);
-  // Dashed lane dividers for 8 lanes total (3 dividers on left, 3 on right)
   ctx.fillStyle='rgba(235,245,255,0.72)';
   for(let y=24;y<512;y+=128){
     ctx.fillRect(72,y,4,64);
@@ -583,19 +671,34 @@ function makeCar(color,isPlayer=false){
     b(.08,.28,.55,mat(0x00d9ff,.3,.5),s*1.08,.66,.25);
   }
 
+  // Headlight Beams & Under-Car Neon Glow (Active in Sunset & Midnight Neon Modes)
+  const beams=[];
+  const beamMat=new THREE.MeshBasicMaterial({color:0xdff8ff,transparent:true,opacity:.22,depthWrite:false});
   const tailLights=[];
   for(let x of [-.72,.72]){
-    b(.50,.11,.1,new THREE.MeshStandardMaterial({color:0xe8fcff,emissive:0xb8f4ff,emissiveIntensity:1.5}),x,.72,-2.28);
+    b(.50,.11,.1,new THREE.MeshStandardMaterial({color:0xe8fcff,emissive:0xb8f4ff,emissiveIntensity:1.7}),x,.72,-2.28);
     const tl=b(.56,.12,.1,new THREE.MeshStandardMaterial({color:0xff2238,emissive:0xff1830,emissiveIntensity:1.2}),x,.74,2.28);
     tailLights.push(tl);
+
+    if(isPlayer){
+      const beam=mesh(g,new THREE.PlaneGeometry(1.6,13.5),beamMat,x,.07,-9.1);
+      beam.rotation.x=-PI/2;
+      beam.visible=false;
+      beams.push(beam);
+    }
   }
+
+  const underNeonMat=new THREE.MeshBasicMaterial({color:isPlayer?0x00e5ff:color,transparent:true,opacity:.34,depthWrite:false});
+  const underNeon=mesh(g,new THREE.PlaneGeometry(2.35,4.7),underNeonMat,0,.04,0);
+  underNeon.rotation.x=-PI/2;
+  underNeon.visible=false;
 
   b(2.14,.09,.36,carbon,0,1.28,2.05);
   for(let x of [-.68,.68])b(.08,.36,.24,carbon,x,1.08,2.02);
   b(1.45,.22,.14,carbon,0,.46,2.28);
 
   const flames=[];
-  const flameMat=new THREE.MeshBasicMaterial({color:isPlayer?0x00eeff:0xff9d2e,transparent:true,opacity:.9});
+  const flameMat=new THREE.MeshBasicMaterial({color:isPlayer?0x00eeff:0xff9d2e,transparent:true,opacity:.92});
   for(let x of [-.42,.42]){
     const fl=mesh(g,new THREE.ConeGeometry(.14,.95,10),flameMat,x,.52,2.75);
     fl.rotation.x=PI/2;fl.visible=false;
@@ -612,261 +715,40 @@ function makeCar(color,isPlayer=false){
       g.add(w);wheels.push(w);
     }
   }
-  return {group:g,wheels,tailLights,flames};
+  return {group:g,wheels,tailLights,flames,beams,underNeon};
 }
 
 // =========================================================================
-// 3D HIGHWAY ROAD OBSTACLES & TRACK HAZARDS (Barriers, Barrels, Oil, Boost)
+// AERODYNAMIC SLIPSTREAM WIND STREAKS POOL
 // =========================================================================
-function buildRoadHazards(){
-  roadHazards.forEach(h=>scene.remove(h.group));
-  roadHazards=[];
-
-  const concreteMat=mat(0x9aa4ae,.85,.1);
-  const redStripeMat=mat(0xe6293d,.5,.1);
-  const whiteStripeMat=mat(0xf5f8fa,.5,.1);
-  const amberBeaconMat=new THREE.MeshStandardMaterial({color:0xffb703,emissive:0xff9500,emissiveIntensity:2.2});
-  const barrelOrange=mat(0xff6b00,.45,.15);
-  const barrelWhite=mat(0xf4f7fa,.4,.1);
-  const oilMat=new THREE.MeshStandardMaterial({color:0x0b0a14,roughness:.12,metalness:.88});
-  const boostMat=new THREE.MeshStandardMaterial({color:0x00e5ff,emissive:0x00d9ff,emissiveIntensity:1.7,transparent:true,opacity:.85});
-
-  // Create 26 reusable hazard objects
-  for(let i=0;i<26;i++){
-    const mod=i%4;
-    const g=new THREE.Group();
-    let type='BARRIER',halfW=1.75,halfL=.75,beacon=null;
-
-    if(mod===0){
-      // Concrete Highway Roadblock Barrier with Red/White Warning Board & Flashing Beacon
-      type='BARRIER';
-      halfW=1.82;halfL=.72;
-      mesh(g,new THREE.BoxGeometry(3.6,.62,1.15),concreteMat,0,.31,0);
-      for(let s=-2;s<=2;s++){
-        mesh(g,new THREE.BoxGeometry(.68,.44,.32),Math.abs(s)%2===0?redStripeMat:whiteStripeMat,s*.70,.84,0);
-      }
-      beacon=mesh(g,new THREE.CylinderGeometry(.16,.20,.26,10),amberBeaconMat,0,1.18,0);
-    } else if(mod===1){
-      // 3 Reflective Construction Hazard Drums Cluster
-      type='BARRELS';
-      halfW=1.55;halfL=.85;
-      const offsets=[[-.95,0],[.95,0],[0,-.55]];
-      offsets.forEach(([ox,oz])=>{
-        mesh(g,new THREE.CylinderGeometry(.42,.44,1.05,12),barrelOrange,ox,.525,oz);
-        mesh(g,new THREE.CylinderGeometry(.445,.445,.22,12),barrelWhite,ox,.68,oz);
-        mesh(g,new THREE.CylinderGeometry(.445,.445,.18,12),barrelWhite,ox,.32,oz);
-      });
-    } else if(mod===2){
-      // Glossy Dark Oil Slick Patch on Road
-      type='OILSLICK';
-      halfW=1.70;halfL=2.65;
-      const puddle=mesh(g,new THREE.CylinderGeometry(1.75,1.75,.04,16),oilMat,0,.03,0);
-      puddle.scale.set(1,1,1.55);
-    } else {
-      // Risk-Reward Nitro Chevron Boost Strip
-      type='BOOSTPAD';
-      halfW=1.35;halfL=2.3;
-      const pad=mesh(g,new THREE.PlaneGeometry(2.5,4.4),boostMat,0,.045,0);
-      pad.rotation.x=-PI/2;
-    }
-
-    g.visible=false;
-    scene.add(g);
-    roadHazards.push({
-      group:g,
-      type,
-      x:0,
-      z:999,
-      halfW,
-      halfL,
-      beacon,
-      active:false,
-      hitCooldown:0,
-      knocked:false,
-      vx:0,
-      vy:0,
-      vz:0
+function initWindLines(){
+  windLines=[];
+  const lineGeo=new THREE.BoxGeometry(.04,.04,3.4);
+  const lineMat=new THREE.MeshBasicMaterial({color:0x8af3ff,transparent:true,opacity:.68});
+  for(let i=0;i<18;i++){
+    const m=new THREE.Mesh(lineGeo,lineMat);
+    m.visible=false;
+    scene.add(m);
+    windLines.push({
+      mesh:m,
+      ox:(Math.random()-.5)*3.4,
+      oy:.4+Math.random()*1.5,
+      oz:-10-Math.random()*18
     });
   }
 }
 
-function resetHazardsForRace(){
-  roadHazards.forEach(h=>{
-    h.active=false;
-    h.group.visible=false;
-    h.group.position.set(0,0,999);
-    h.group.rotation.set(0,0,0);
-    h.hitCooldown=0;
-    h.knocked=false;
-  });
-  nextWaveZ=-165;
-  lastWaveIndex=0;
-}
-
-function spawnHazardWave(){
-  const totalTrackLen=totalLaps*LAP_LENGTH;
-  if(-nextWaveZ>totalTrackLen-110)return;
-
-  // Avoid placing barriers directly underneath overhead lap gantries
-  const distToGantry=Math.abs((-nextWaveZ)%LAP_LENGTH);
-  if(distToGantry<28||distToGantry>LAP_LENGTH-28){
-    nextWaveZ-=45;
-    return;
-  }
-
-  lastWaveIndex++;
-  // Moderate hazard count per wave: 1-2 on early levels, 2-3 on higher levels (always leaving 5+ of 8 lanes open!)
-  const maxPerWave=level<=10?2:(level<=30?3:3);
-  const count=1+Math.floor(Math.random()*maxPerWave);
-
-  // Shuffle 8 highway lanes
-  const pool=[...LANES_8].sort(()=>Math.random()-.5);
-  const chosenLanes=pool.slice(0,count);
-
-  chosenLanes.forEach((lx,idx)=>{
-    // Find an inactive hazard of desired type
-    let desiredType='BARRIER';
-    const roll=Math.random();
-    if(idx===count-1&&count>=2&&roll<.26){
-      desiredType='BOOSTPAD';
-    } else if(roll<.44){
-      desiredType='BARRIER';
-    } else if(roll<.76){
-      desiredType='BARRELS';
-    } else {
-      desiredType='OILSLICK';
-    }
-
-    const h=roadHazards.find(item=>!item.active&&item.type===desiredType)||roadHazards.find(item=>!item.active);
-    if(h){
-      h.active=true;
-      h.knocked=false;
-      h.hitCooldown=0;
-      h.x=lx;
-      h.z=nextWaveZ+(Math.random()-.5)*10;
-      h.group.position.set(h.x,0,h.z);
-      h.group.rotation.set(0,0,0);
-      h.group.visible=true;
-    }
-  });
-
-  // Spacing between road obstacle waves scales moderately with level
-  const gap=Math.max(88,136-level*.75)+Math.random()*26;
-  nextWaveZ-=gap;
-}
-
-function updateAndResolveHazards(dt){
-  // Spawn waves up to 440m ahead of player
-  while(nextWaveZ>playerZ-440){
-    spawnHazardWave();
-    if(-nextWaveZ>totalLaps*LAP_LENGTH-110)break;
-  }
-
-  const pHalfW=1.04,pHalfL=2.25;
-
-  for(let i=0;i<roadHazards.length;i++){
-    const h=roadHazards[i];
-    if(!h.active)continue;
-
-    if(h.hitCooldown>0)h.hitCooldown-=dt;
-
-    // Pulse amber beacon on barriers
-    if(h.beacon){
-      h.beacon.material.emissiveIntensity=1.2+Math.sin(performance.now()*.014+i)*1.2;
-    }
-
-    // Animate knocked barrels flying off
-    if(h.knocked){
-      h.vy-=26*dt;
-      h.group.position.x+=h.vx*dt;
-      h.group.position.y+=h.vy*dt;
-      h.group.position.z+=h.vz*dt;
-      h.group.rotation.x+=6*dt;
-      h.group.rotation.z+=5*dt;
-      if(h.group.position.y<-2||h.group.position.z>playerZ+35){
-        h.active=false;
-        h.group.visible=false;
-      }
+function updateWindLines(dt,active){
+  for(let i=0;i<windLines.length;i++){
+    const w=windLines[i];
+    if(!active){
+      w.mesh.visible=false;
       continue;
     }
-
-    // Recycle hazards once far behind the player
-    if(h.z>playerZ+32){
-      h.active=false;
-      h.group.visible=false;
-      continue;
-    }
-
-    // 1. Check Player <-> Road Hazard Collision
-    if(h.hitCooldown<=0){
-      const dx=Math.abs(lateral-h.x);
-      const dz=Math.abs(playerZ-h.z);
-      if(dx<(pHalfW+h.halfW)&&dz<(pHalfL+h.halfL)){
-        h.hitCooldown=.65;
-
-        if(h.type==='BARRIER'){
-          playerZ=h.z+pHalfL+h.halfL+.35;
-          progress=(-playerZ)/LAP_LENGTH;
-          speed=Math.max(40,speed*.64);
-          playerPitch=.09;
-          shakeTime=.26;
-          shakeIntensity=.48;
-          applyCarDamage(5.5);
-          spawnSparks(h.x,.7,h.z,18);
-          playCrashSound(1.0);
-          msg('⚠️ ROAD BARRIER HIT! (-SPEED & HEALTH)');
-        } else if(h.type==='BARRELS'){
-          h.knocked=true;
-          h.vx=(lateral>=h.x?-1:1)*(12+Math.random()*8);
-          h.vy=7+Math.random()*4;
-          h.vz=-Math.max(15,speed*.22);
-          speed=Math.max(50,speed*.82);
-          shakeTime=.18;
-          shakeIntensity=.30;
-          applyCarDamage(3.0);
-          spawnSparks(h.x,.6,h.z,12);
-          playCrashSound(.75);
-          msg('🚧 BARRELS SMASHED!');
-        } else if(h.type==='OILSLICK'){
-          const tyreLvl=getCarState(carIndex).tyres;
-          oilSlipTimer=Math.max(.52,1.18-(tyreLvl-1)*.12);
-          oilSlipDir=(Math.random()>.5?1:-1);
-          latVel+=oilSlipDir*(11.5-(tyreLvl-1)*.8);
-          playerSpin=oilSlipDir*.16;
-          playTone(220,.22,'sawtooth',.08);
-          msg('🛢️ OIL SLICK! TYRES SLIPPING!');
-        } else if(h.type==='BOOSTPAD'){
-          nitro=Math.min(100,nitro+24);
-          speed=Math.min(getEffectiveCarStats(carIndex).effectiveMax+110,speed+22);
-          playTone(740,.14,'triangle',.12,0);
-          playTone(980,.18,'triangle',.12,.08);
-          msg('⚡ NITRO PAD BOOST (+24% NITRO)!');
-        }
-      }
-    }
-
-    // 2. Check AI <-> Solid Barrier / Barrels Impact
-    if((h.type==='BARRIER'||h.type==='BARRELS')&&!h.knocked){
-      for(let j=0;j<ai.length;j++){
-        const a=ai[j];
-        if(a.stunTimer>0)continue;
-        if(Math.abs(a.x-h.x)<(1.0+h.halfW)&&Math.abs(a.z-h.z)<(2.2+h.halfL)){
-          a.speed*=.74;
-          a.stunTimer=.65;
-          a.latVel+=(a.x>=h.x?1:-1)*8;
-          if(h.type==='BARRELS'){
-            h.knocked=true;
-            h.vx=(a.x>=h.x?-1:1)*14;
-            h.vy=7;
-            h.vz=-18;
-          } else {
-            a.z=h.z+2.2+h.halfL+.25;
-          }
-          spawnSparks(h.x,.65,h.z,8);
-          break;
-        }
-      }
-    }
+    w.mesh.visible=true;
+    w.oz+=(28+speed*.14)*dt;
+    if(w.oz>4)w.oz=-16-Math.random()*12;
+    w.mesh.position.set(lateral+w.ox,w.oy,playerZ+w.oz);
   }
 }
 
@@ -917,16 +799,7 @@ function buildProEnvironment(){
   chunks=[];gantries=[];distantMountains=[];
 
   const skyGeo=new THREE.SphereGeometry(480,24,16);
-  const skyCanvas=document.createElement('canvas');skyCanvas.width=32;skyCanvas.height=256;
-  const sctx=skyCanvas.getContext('2d');
-  const sg=sctx.createLinearGradient(0,0,0,256);
-  sg.addColorStop(0,'#1b4f82');
-  sg.addColorStop(0.42,'#5899c9');
-  sg.addColorStop(0.55,'#b8ddf2');
-  sg.addColorStop(0.62,'#ffe3b8');
-  sg.addColorStop(1,'#385936');
-  sctx.fillStyle=sg;sctx.fillRect(0,0,32,256);
-  const skyTex=new THREE.CanvasTexture(skyCanvas);
+  const skyTex=makeSkyTexture('DAY');
   skyDome=new THREE.Mesh(skyGeo,new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,depthWrite:false}));
   scene.add(skyDome);
 
@@ -986,6 +859,7 @@ function buildProEnvironment(){
       const grass=mesh(g,new THREE.PlaneGeometry(240,CHUNK_LEN),c%2===0?grassMat:darkGrassMat,s*(ROAD_WIDTH/2+127.6),0,0);
       grass.rotation.x=-PI/2;grass.receiveShadow=true;
 
+      // Outer Side Guardrails (Street itself is 100% barrier-free!)
       const bx=s*(ROAD_WIDTH/2+7.8);
       const wall=mesh(g,new THREE.BoxGeometry(.75,1.15,CHUNK_LEN),wallMat,bx,.58,0);
       wall.castShadow=true;
@@ -1086,7 +960,7 @@ function updateGantryLabels(){
 }
 
 // =========================================================================
-// PREMIUM PROCEDURAL SUPERCAR SOUND ENGINE + IMPACT CRASH FX
+// PROCEDURAL SUPERCAR SOUND ENGINE (4-SPEED GEARBOX + TURBO BLOWOFF + FX)
 // =========================================================================
 let audio=null,subOsc=null,midOsc=null,growlOsc=null,engineFilter=null,engineGain=null;
 let windGain=null,tireGain=null,turboOsc=null,turboGain=null,masterGain=null;
@@ -1231,10 +1105,13 @@ function playWinFanfare(){
   playTone(1046.5,.45,'triangle',.16,.39);
 }
 
+// =========================================================================
+// 4-SPEED GEARBOX (MAXIMUM GEAR = 4 AS REQUESTED!)
+// =========================================================================
 function computeGearAndRpm(spd){
-  const thresholds=[0,68,126,184,240,298,480];
+  const thresholds=[0,95,185,275,520];
   let g=1;
-  for(let i=1;i<=6;i++){
+  for(let i=1;i<=4;i++){
     if(spd>=thresholds[i-1])g=i;
   }
   const low=thresholds[g-1],high=thresholds[g];
@@ -1252,7 +1129,10 @@ function audioUpdate(){
 
   const {gear,normRpm}=computeGearAndRpm(speed);
   if(state==='RACING'&&gear!==currentGear){
-    if(gear>currentGear&&speed>40)playShiftWhoosh();
+    if(gear>currentGear&&speed>40){
+      playShiftWhoosh();
+      exhaustPopTimer=.16;
+    }
     currentGear=gear;
   }
   $('gearHud').textContent=currentGear;
@@ -1272,8 +1152,8 @@ function audioUpdate(){
   engineGain.gain.setTargetAtTime(targetVol,now,.08);
 
   windGain.gain.setTargetAtTime(active?Math.min(.09,speed/3800):0,now,.15);
-  const slipping=oilSlipTimer>0||Math.abs(latVel)>8.5;
-  tireGain.gain.setTargetAtTime(state==='RACING'&&slipping?Math.min(.05,Math.max(.025,Math.abs(latVel)/250)):0,now,.06);
+  const slipping=Math.abs(latVel)>9.0;
+  tireGain.gain.setTargetAtTime(state==='RACING'&&slipping?Math.min(.045,Math.abs(latVel)/260):0,now,.06);
 
   turboOsc.frequency.setTargetAtTime(boost?360+speed*.85:180,now,.06);
   turboGain.gain.setTargetAtTime(boost?.032:0,now,.07);
@@ -1288,13 +1168,13 @@ function toggleSound(){
 }
 
 // =========================================================================
-// SCENE SETUP, BALANCED MODERATE 10-CAR RACE & COLLISION PHYSICS
+// SCENE SETUP, COMPETITIVE 10-CAR RACE & COLLISION PHYSICS
 // =========================================================================
 function build(){
   detectHardwarePower();
   scene=new THREE.Scene();
   scene.background=new THREE.Color(0x8ec4e6);
-  scene.fog=new THREE.FogExp2(0x9bcbe8,.0020);
+  scene.fog=new THREE.FogExp2(0x9bcbe8,.0019);
 
   camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,520);
   renderer=new THREE.WebGLRenderer({antialias:deviceTier!=='LOW',powerPreference:'high-performance'});
@@ -1323,7 +1203,7 @@ function build(){
   applyFpsSettings();
   syncSoundUI();
   buildProEnvironment();
-  buildRoadHazards();
+  initWindLines();
   initSparks();
   player=makeCar(cars[0].color,true);
   scene.add(player.group);
@@ -1374,7 +1254,6 @@ function renderGarage(){
   $('garageCarName').textContent=st.base.name;
   $('garageCarSpecs').textContent='SPEED '+st.effectiveMax+' KM/H · GRIP '+st.effectiveHandling+' · ACCEL '+Math.round(st.effectiveAcc);
 
-  // 1. Paid Repair Section
   $('repairPctBadge').textContent=cond+'% HEALTH';
   const hColor=cond>70?'#43dc85':(cond>40?'#ffe477':'#ff526a');
   $('repairPctBadge').style.borderColor=hColor;
@@ -1385,7 +1264,7 @@ function renderGarage(){
   const repCost=getRepairCost(cond);
   const repBtn=$('repairCarBtn');
   if(cond>=100){
-    $('repairStatusDesc').textContent='Car is at 100% peak health! Road barriers & collisions cause wear and reduce speed.';
+    $('repairStatusDesc').textContent='Car is at 100% peak health! High-speed collisions cause wear and reduce top speed.';
     repBtn.textContent='✅ CAR AT 100% (NO REPAIR NEEDED)';
     repBtn.classList.add('disabledBtn');
   } else {
@@ -1396,7 +1275,6 @@ function renderGarage(){
     else repBtn.classList.add('disabledBtn');
   }
 
-  // 2. Engine Upgrade Section
   $('engineLvlBadge').textContent='LV. '+up.engine+' / 6';
   const engBonusTotal=(up.engine-1)*10;
   const engBtn=$('upgradeEngineBtn');
@@ -1412,17 +1290,16 @@ function renderGarage(){
     else engBtn.classList.add('disabledBtn');
   }
 
-  // 3. Tyres Upgrade Section
   $('tyresLvlBadge').textContent='LV. '+up.tyres+' / 6';
   const tyreBonusTotal=(up.tyres-1)*10;
   const tyreBtn=$('upgradeTyresBtn');
   if(up.tyres>=6){
-    $('tyresUpgradeDesc').textContent='MAXED OUT! Current Bonus: +'+tyreBonusTotal+'% Steering Grip & Oil-Slick Recovery.';
+    $('tyresUpgradeDesc').textContent='MAXED OUT! Current Bonus: +'+tyreBonusTotal+'% Steering Grip & High-Speed Cornering.';
     tyreBtn.textContent='★ TYRES MAXED (LV. 6)';
     tyreBtn.classList.add('disabledBtn');
   } else {
     const tCost=getTyresUpgradeCost(up.tyres);
-    $('tyresUpgradeDesc').textContent='Current Bonus: +'+tyreBonusTotal+'% Grip · Next Lv.'+(up.tyres+1)+': +10% Steering & Oil-Slick Recovery.';
+    $('tyresUpgradeDesc').textContent='Current Bonus: +'+tyreBonusTotal+'% Grip · Next Lv.'+(up.tyres+1)+': +10% Steering & Cornering Control.';
     tyreBtn.textContent='🛞 UPGRADE TYRES → LV.'+(up.tyres+1)+' (🪙 '+tCost+' COINS)';
     if(coins>=tCost)tyreBtn.classList.remove('disabledBtn');
     else tyreBtn.classList.add('disabledBtn');
@@ -1445,7 +1322,7 @@ $('repairCarBtn').onclick=()=>{
   const cost=getRepairCost(cond);
   if(coins<cost){
     playTone(180,.18,'sawtooth',.12);
-    showGarageToast('❌ Not enough Coins! Need 🪙 '+cost+' Coins (Win levels to earn Coins).','#ff8495');
+    showGarageToast('❌ Not enough Coins! Need 🪙 '+cost+' Coins (Win levels or score Near-Misses).','#ff8495');
     return;
   }
   coins-=cost;
@@ -1509,7 +1386,8 @@ function renderLevels(){
     grid.appendChild(b);
   }
   const diff=getDifficultyInfo(selectedLevel);
-  $('difficultyBadge').textContent='LEVEL '+selectedLevel+' · '+diff.tier;
+  const atmLabel=getLevelAtmosphere(selectedLevel)==='DAY'?'☀️ DAY':(getLevelAtmosphere(selectedLevel)==='SUNSET'?'🌅 SUNSET':'🌙 NEON NIGHT');
+  $('difficultyBadge').textContent='LEVEL '+selectedLevel+' · '+diff.tier+' · '+atmLabel;
   const replayTag=completed.includes(selectedLevel)?' (WON · REPLAYABLE)':'';
   $('progressText').textContent='SELECTED: LEVEL '+selectedLevel+replayTag+' · '+completed.length+'/50 WON';
 }
@@ -1523,14 +1401,16 @@ function updateLevelUI(){
 $('laps3').onclick=()=>{totalLaps=3;$('laps3').classList.add('selected');$('laps5').classList.remove('selected')};
 $('laps5').onclick=()=>{totalLaps=5;$('laps5').classList.add('selected');$('laps3').classList.remove('selected')};
 
-// TRUE MODERATE DIFFICULTY CURVE (Levels 1 to 50)
+// =========================================================================
+// INCREASED COMPETITIVE DIFFICULTY CURVE (Levels 1 to 50)
+// =========================================================================
 function levelAI(i){
-  // i = 0..8 (0-3 midfield pack, 4-6 challengers, 7-8 podium rivals)
-  // Level 1: 248 - 266 km/h (Starter Viper GT is 286 km/h — competitive, not trivially easy!)
-  // Level 25: 279 - 297 km/h
-  // Level 50: 312 - 330 km/h (Winnable with upgraded supercars & clean obstacle dodging)
-  const base=246+level*1.32;
-  return base+i*2.1+Math.random()*2.5;
+  // i = 0..8 (0-3 midfield pack, 4-6 strong challengers, 7-8 elite podium rivals)
+  // Level 1: 274 - 297 km/h (Outpaces starter Viper GT 286 km/h base speed — demands Nitro & Drafting!)
+  // Level 25: 315 - 338 km/h
+  // Level 50: 358 - 382 km/h (Requires upgraded Engine/Tyres, Slipstream & Near-Misses to beat!)
+  const base=272+level*1.74;
+  return base+i*2.6+Math.random()*3.0;
 }
 
 function resetCars(){
@@ -1538,11 +1418,20 @@ function resetCars(){
   ai.forEach(a=>scene.remove(a.car.group));
   ai=[];
 
+  applyLevelAtmosphere(level);
+  const lightsOn=currentAtmosphere!=='DAY';
+
   player=makeCar(cars[carIndex].color,true);
+  player.beams.forEach(b=>b.visible=lightsOn);
+  player.underNeon.visible=lightsOn;
   scene.add(player.group);
 
   playerZ=0;progress=0;lateral=0;latVel=0;currentGear=1;
-  playerPitch=0;playerRoll=0;playerSpin=0;shakeTime=0;oilSlipTimer=0;
+  playerPitch=0;playerRoll=0;playerSpin=0;shakeTime=0;
+  nearMissCombo=0;nearMissTimer=0;raceBonusCoins=0;comboBannerTimer=0;
+  prevBoostActive=false;exhaustPopTimer=0;
+  $('comboBanner').style.display='none';
+
   player.group.position.set(0,0,0);
   player.group.rotation.set(0,0,0);
 
@@ -1561,6 +1450,7 @@ function resetCars(){
 
   for(let i=0;i<9;i++){
     let car=makeCar(aiColors[i%aiColors.length],false);
+    car.underNeon.visible=lightsOn;
     scene.add(car.group);
     let slot=gridSlots[i];
     car.group.position.set(slot.x,0,slot.z);
@@ -1574,10 +1464,11 @@ function resetCars(){
       pitch:0,
       spin:0,
       stunTimer:0,
-      nitro:45+i*5,
+      nearMissCooldown:0,
+      nitro:55+i*5,
       boosting:false,
       boostTimer:0,
-      laneTimer:1.4+Math.random()*1.8,
+      laneTimer:1.2+Math.random()*1.6,
       progress:-slot.z/LAP_LENGTH,
       speed:0,
       topSpeed:levelAI(i),
@@ -1586,7 +1477,6 @@ function resetCars(){
   }
 
   updateGantryLabels();
-  resetHazardsForRace();
   recycleRoadChunks();
 }
 
@@ -1621,6 +1511,7 @@ function startRace(){
   $('telemetryRow').style.display='flex';
   updateFtsDisplay(targetFps===120?60:targetFps);
   updateCondHud();
+  $('gapHudVal').textContent='GAP: 0m';
   $('raceBottom').style.display='flex';
   $('speedPanel').style.display='block';
   $('countdown').style.display='block';
@@ -1638,11 +1529,13 @@ $('againBtn').onclick=startRace;
 
 function goHome(){
   state='MENU';
+  updateWindLines(0,false);
   $('overlay').style.display='flex';
   $('menuPanel').style.display='block';
   $('results').style.display='none';
   $('hud').style.display='none';
   $('telemetryRow').style.display='none';
+  $('comboBanner').style.display='none';
   $('raceBottom').style.display='none';
   $('speedPanel').style.display='none';
   $('pauseOverlay').style.display='none';
@@ -1666,17 +1559,36 @@ function rank(){
   return 1+all.filter(x=>x>progress).length;
 }
 
+function updateGapTelemetry(){
+  let nearestAhead=Infinity;
+  let nearestBehind=Infinity;
+  for(let i=0;i<ai.length;i++){
+    const diffMeters=Math.round(playerZ-ai[i].z); // >0 means AI is ahead (more negative Z)
+    if(diffMeters>0&&diffMeters<nearestAhead)nearestAhead=diffMeters;
+    if(diffMeters<=0&&(-diffMeters)<nearestBehind)nearestBehind=-diffMeters;
+  }
+  const r=rank();
+  if(r===1&&nearestBehind<Infinity){
+    $('gapHudVal').textContent='LEAD: +'+nearestBehind+'m';
+    $('gapHudVal').style.color='#43dc85';
+  } else if(nearestAhead<Infinity){
+    $('gapHudVal').textContent='1ST IN: '+nearestAhead+'m';
+    $('gapHudVal').style.color='#ffe477';
+  }
+}
+
 function finish(){
   if(finished)return;
   finished=true;
+  updateWindLines(0,false);
   let r=rank(),win=r===1;
   state='FINISHED';
 
-  let earnedCoins=0;
+  let winCoins=0;
   if(win){
     playWinFanfare();
-    earnedCoins=450+level*45+(totalLaps===5?250:0);
-    coins+=earnedCoins;
+    winCoins=500+level*50+(totalLaps===5?250:0);
+    coins+=winCoins;
     if(!completed.includes(level))completed.push(level);
     maxUnlocked=Math.max(maxUnlocked,Math.min(50,level+1));
     localStorage.setItem('nitroCompleted',JSON.stringify(completed));
@@ -1689,15 +1601,18 @@ function finish(){
   $('resultHeading').textContent=win?'VICTORY! LEVEL CLEARED':'RACE COMPLETE';
   $('resultPosition').textContent=r+suffix+' / 10';
   if(win){
-    $('resultCoinsEarned').textContent='🪙 +'+earnedCoins+' COINS EARNED! (TOTAL: '+Math.round(coins)+')';
+    const bonusNote=raceBonusCoins>0?' (+'+raceBonusCoins+' NEAR-MISS BONUS)':'';
+    $('resultCoinsEarned').textContent='🪙 +'+(winCoins+raceBonusCoins)+' COINS'+bonusNote+' · TOTAL: '+Math.round(coins);
     $('resultCoinsEarned').style.borderColor='#ffb52e';
     $('resultCoinsEarned').style.color='#ffe477';
   } else {
-    $('resultCoinsEarned').textContent='🪙 0 COINS — FINISH 1ST TO WIN COINS!';
+    $('resultCoinsEarned').textContent=raceBonusCoins>0
+      ?('🪙 +'+raceBonusCoins+' NEAR-MISS COINS KEPT! WIN 1ST FOR +500')
+      :'🪙 0 COINS — FINISH 1ST TO WIN COINS!';
     $('resultCoinsEarned').style.borderColor='#55dfff55';
     $('resultCoinsEarned').style.color='#9deaff';
   }
-  $('resultText').textContent=win?'YOU WIN! USE COINS TO REPAIR & UPGRADE':'SO CLOSE! FINISH 1ST TO WIN COINS & UNLOCK NEXT';
+  $('resultText').textContent=win?'YOU WIN! USE COINS TO REPAIR & UPGRADE':'TOUGH PACK! UPGRADE ENGINE OR USE SLIPSTREAM TO WIN';
   $('resultTime').textContent='LEVEL '+level+' · TIME '+timeFmt(raceTime)+' · CAR HEALTH '+Math.round(getCarState(carIndex).condition)+'%';
 
   const canAdvance=(win||level<maxUnlocked)&&level<50;
@@ -1718,6 +1633,7 @@ function finish(){
   $('results').style.display='block';
   $('hud').style.display='none';
   $('telemetryRow').style.display='none';
+  $('comboBanner').style.display='none';
   $('raceBottom').style.display='none';
   $('speedPanel').style.display='none';
   updateLevelUI();
@@ -1748,6 +1664,14 @@ function msg(t){
   messageTime=1.35;
 }
 
+function cycleCameraMode(){
+  camModeIdx=(camModeIdx+1)%CAM_MODES.length;
+  const mode=CAM_MODES[camModeIdx];
+  $('camHudBtn').textContent='🎥 '+mode;
+  playTone(680,.08,'sine',.09);
+  msg('🎥 CAMERA VIEW: '+mode);
+}
+
 function bind(){
   let bindBtn=(id,k)=>{
     let b=$(id),on=e=>{e.preventDefault();held[k]=true;b.setPointerCapture?.(e.pointerId)},off=()=>held[k]=false;
@@ -1762,6 +1686,7 @@ function bind(){
 
   window.addEventListener('keydown',e=>{
     keys[e.code]=true;
+    if(e.code==='KeyC'&&state==='RACING')cycleCameraMode();
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   });
   window.addEventListener('keyup',e=>keys[e.code]=false);
@@ -1772,6 +1697,7 @@ function bind(){
     if(state==='RACING')pause();
   });
 
+  $('camHudBtn').onclick=cycleCameraMode;
   $('soundBtn').onclick=toggleSound;
   $('settingsSoundBtn').onclick=toggleSound;
   $('openSettingsBtn').onclick=()=>{$('settingsOverlay').style.display='flex'};
@@ -1809,24 +1735,38 @@ function applyCarDamage(amount){
 }
 
 // =========================================================================
-// CAR-TO-CAR COLLISION PHYSICS (10-Car Pack + Real Car Wear & Tear)
+// NEAR-MISS OVERTAKE COMBO DETECTION & CAR-TO-CAR COLLISION PHYSICS
 // =========================================================================
-function resolveCarCollisions(){
+function resolveCarCollisions(dt){
   const halfW=1.06;
   const halfL=2.28;
   const maxLat=ROAD_WIDTH*.455;
 
-  // 1. Player <-> 9 AI Cars
+  if(nearMissTimer>0){
+    nearMissTimer-=dt;
+    if(nearMissTimer<=0)nearMissCombo=0;
+  }
+  if(comboBannerTimer>0){
+    comboBannerTimer-=dt;
+    if(comboBannerTimer<=0)$('comboBanner').style.display='none';
+  }
+
+  // 1. Player <-> 9 AI Cars (Collisions + High-Speed Near-Miss Overtakes!)
   for(let i=0;i<ai.length;i++){
     const a=ai[i];
+    if(a.nearMissCooldown>0)a.nearMissCooldown-=dt;
+
     const dx=lateral-a.x;
     const dz=playerZ-a.z;
-    const overlapX=(halfW*2)-Math.abs(dx);
-    const overlapZ=(halfL*2)-Math.abs(dz);
+    const absDx=Math.abs(dx);
+    const absDz=Math.abs(dz);
+    const overlapX=(halfW*2)-absDx;
+    const overlapZ=(halfL*2)-absDz;
 
     if(overlapX>0&&overlapZ>0){
       const midX=(lateral+a.x)*.5;
       const midZ=(playerZ+a.z)*.5;
+      a.nearMissCooldown=1.5;
 
       if(overlapX<overlapZ){
         const pushDir=dx>=0?1:-1;
@@ -1896,6 +1836,21 @@ function resolveCarCollisions(){
         progress=(-playerZ)/LAP_LENGTH;
         a.progress=(-a.z)/LAP_LENGTH;
       }
+    } else if(a.nearMissCooldown<=0&&speed>175&&speed>a.speed+12&&absDz<2.6&&absDx>=2.15&&absDx<3.55){
+      // HIGH-SPEED NEAR-MISS OVERTAKE BONUS!
+      a.nearMissCooldown=2.8;
+      nearMissCombo++;
+      nearMissTimer=4.2;
+      const bonus=nearMissCombo*20;
+      coins+=bonus;
+      raceBonusCoins+=bonus;
+      nitro=Math.min(100,nitro+12);
+      syncCoinsUI();
+      playTone(620+nearMissCombo*65,.12,'triangle',.12,0);
+      playTone(880+nearMissCombo*65,.15,'triangle',.12,.06);
+      $('comboBanner').textContent='🔥 NEAR MISS x'+nearMissCombo+'! +'+bonus+' 🪙  +12% NITRO';
+      $('comboBanner').style.display='block';
+      comboBannerTimer=1.8;
     }
   }
 
@@ -1951,23 +1906,29 @@ function updatePlayer(dt){
   let steer=(right?1:0)-(left?1:0);
   let boost=(held.nitro||keys.Space||keys.ShiftLeft)&&nitro>0;
 
-  if(oilSlipTimer>0)oilSlipTimer=Math.max(0,oilSlipTimer-dt);
+  if(prevBoostActive&&!boost&&speed>140){
+    exhaustPopTimer=.18;
+    playShiftWhoosh();
+  }
+  prevBoostActive=boost;
+  if(exhaustPopTimer>0)exhaustPopTimer-=dt;
 
-  // Slipstream Draft Bonus when tucking behind an AI car
+  // Slipstream Draft Suction when tucking behind an AI car
   let drafting=false;
   for(let i=0;i<ai.length;i++){
     const dz=playerZ-ai[i].z;
-    if(dz>5.5&&dz<22&&Math.abs(lateral-ai[i].x)<1.65){
+    if(dz>5.5&&dz<25&&Math.abs(lateral-ai[i].x)<1.85){
       drafting=true;
       break;
     }
   }
+  updateWindLines(dt,(drafting||boost)&&speed>150);
 
   let accelerating=go||boost;
-  let maxSpd=st.effectiveMax+Math.min(35,level*.65)+(drafting?18:0);
+  let maxSpd=st.effectiveMax+Math.min(35,level*.65)+(drafting?24:0);
 
   if(boost)nitro=Math.max(0,nitro-23*dt);
-  else nitro=Math.min(100,nitro+(drafting?12.5:10)*dt);
+  else nitro=Math.min(100,nitro+(drafting?14.0:10)*dt);
 
   if(accelerating){
     speed=Math.min(boost?maxSpd+104:maxSpd,speed+(boost?st.effectiveAcc*1.92:st.effectiveAcc)*dt);
@@ -1976,15 +1937,10 @@ function updatePlayer(dt){
   }
   if(brake)speed=Math.max(0,speed-245*dt);
 
-  // Upgraded Tyres improve steering speed, responsiveness & oil-slick grip
   const tyreGripFactor=1+(up.tyres-1)*0.07;
-  const slipPenalty=oilSlipTimer>0?0.48:1.0;
-  let steerTarget=steer*(16.2+speed*.032)*(st.effectiveHandling/1.85)*tyreGripFactor*slipPenalty;
-  if(oilSlipTimer>0){
-    steerTarget+=Math.sin(performance.now()*.022)*oilSlipDir*8.5;
-  }
-  latVel=lerp(latVel,steerTarget,Math.min(1,dt*(12+(up.tyres-1)*1.4)*slipPenalty));
-  if(!steer&&oilSlipTimer<=0)latVel=lerp(latVel,0,Math.min(1,dt*(4.5+(up.tyres-1)*.5)));
+  let steerTarget=steer*(16.2+speed*.032)*(st.effectiveHandling/1.85)*tyreGripFactor;
+  latVel=lerp(latVel,steerTarget,Math.min(1,dt*(12+(up.tyres-1)*1.4)));
+  if(!steer)latVel=lerp(latVel,0,Math.min(1,dt*(4.5+(up.tyres-1)*.5)));
 
   const maxLat=ROAD_WIDTH*.455;
   lateral=clamp(lateral+latVel*dt,-maxLat,maxLat);
@@ -1994,7 +1950,9 @@ function updatePlayer(dt){
     applyCarDamage(1.4*dt);
   }
 
-  playerPitch=lerp(playerPitch,0,Math.min(1,dt*8));
+  // Dynamic Suspension Squat under Nitro & Nose Dive under Braking
+  const targetPitch=brake?.045:(boost?-.038:0);
+  playerPitch=lerp(playerPitch,targetPitch,Math.min(1,dt*8));
   playerRoll=lerp(playerRoll,0,Math.min(1,dt*7));
   playerSpin=lerp(playerSpin,0,Math.min(1,dt*8));
 
@@ -2009,9 +1967,10 @@ function updatePlayer(dt){
   player.wheels.forEach(w=>w.rotation.x-=metersPerSec*dt*2.4);
 
   player.tailLights.forEach(tl=>tl.material.emissiveIntensity=brake?4.2:1.2);
+  const showFlames=boost||exhaustPopTimer>0;
   player.flames.forEach((fl,idx)=>{
-    fl.visible=boost;
-    if(boost)fl.scale.set(1,0.85+Math.sin(performance.now()*.04+idx)*.25,1);
+    fl.visible=showFlames;
+    if(showFlames)fl.scale.set(1,0.85+Math.sin(performance.now()*.045+idx)*.28,1);
   });
 
   recycleRoadChunks();
@@ -2037,74 +1996,58 @@ function updatePlayer(dt){
 
 function updateAI(dt){
   const maxLat=ROAD_WIDTH*.455;
-  // Balanced Moderate Launch Acceleration
-  const accelRate=2.35+Math.min(.95,level*.018);
+  // Strong Competitive Launch Acceleration
+  const accelRate=3.15+Math.min(1.4,level*.025);
 
   ai.forEach((a,idx)=>{
     if(a.stunTimer>0)a.stunTimer-=dt;
 
-    // Competitive Moderate AI Nitro Boosts
+    // Aggressive Competitive AI Nitro Boosts
     if(!a.boosting){
-      a.nitro=Math.min(100,a.nitro+(6.8+level*.11)*dt);
-      const behindPlayer=(a.z-playerZ)>8;
-      const triggerChance=(0.11+level*.007+(behindPlayer?.12:0))*dt;
-      if(a.nitro>58&&raceTime>2.4&&Math.random()<triggerChance){
+      a.nitro=Math.min(100,a.nitro+(8.5+level*.14)*dt);
+      const behindPlayer=(a.z-playerZ)>6;
+      const triggerChance=(0.16+level*.009+(behindPlayer?.18:0))*dt;
+      if(a.nitro>48&&raceTime>1.8&&Math.random()<triggerChance){
         a.boosting=true;
-        a.boostTimer=1.15+Math.min(1.2,level*.022);
+        a.boostTimer=1.35+Math.min(1.4,level*.026);
       }
     } else {
       a.boostTimer-=dt;
-      a.nitro=Math.max(0,a.nitro-30*dt);
+      a.nitro=Math.max(0,a.nitro-26*dt);
       if(a.boostTimer<=0||a.nitro<=0)a.boosting=false;
     }
 
-    // Balanced Catch-Up so podium rivals stay in the fight without unfair rubber-banding
+    // Tactical Catch-Up by Top Challengers & Podium Rivals
     const gapBehindPlayer=a.z-playerZ;
     let catchupBonus=0;
-    if(gapBehindPlayer>24&&a.skill>=4){
-      catchupBonus=Math.min(18+level*.32,gapBehindPlayer*.20);
+    if(gapBehindPlayer>18&&a.skill>=3){
+      catchupBonus=Math.min(26+level*.42,gapBehindPlayer*.26);
     }
 
-    const boostBonus=a.boosting?(32+Math.min(22,level*.42)):0;
-    const targetSpd=(a.topSpeed+catchupBonus+boostBonus)*(0.98+Math.sin(raceTime*1.5+idx)*.025);
+    const boostBonus=a.boosting?(38+Math.min(28,level*.55)):0;
+    const targetSpd=(a.topSpeed+catchupBonus+boostBonus)*(0.985+Math.sin(raceTime*1.6+idx)*.025);
     a.speed=lerp(a.speed,targetSpd,Math.min(1,dt*accelRate));
 
     let mps=a.speed*0.42;
     a.z-=mps*dt;
     a.progress=(-a.z)/LAP_LENGTH;
 
-    // Smart Obstacle Avoidance + Lane Switching across 8 Lanes
+    // Intelligent Lane Switching across 8 Open Lanes
     a.laneTimer-=dt;
-    let dangerAhead=false;
-    for(let hIdx=0;hIdx<roadHazards.length;hIdx++){
-      const h=roadHazards[hIdx];
-      if(!h.active||h.knocked||(h.type!=='BARRIER'&&h.type!=='BARRELS'))continue;
-      const dz=a.z-h.z;
-      if(dz>4&&dz<44&&Math.abs(a.targetX-h.x)<3.2){
-        dangerAhead=true;
-        const safeLanes=LANES_8.filter(lx=>Math.abs(lx-h.x)>4.0);
-        if(safeLanes.length){
-          a.targetX=safeLanes[Math.floor(Math.random()*safeLanes.length)];
-          a.laneTimer=1.2;
-        }
-        break;
-      }
-    }
-
-    if(!dangerAhead&&a.laneTimer<=0&&a.stunTimer<=0){
-      a.laneTimer=1.6+Math.random()*2.1;
-      if(level>=14&&a.skill>=5&&Math.abs(a.z-playerZ)<24&&Math.random()<.30){
+    if(a.laneTimer<=0&&a.stunTimer<=0){
+      a.laneTimer=1.35+Math.random()*1.9;
+      if(level>=6&&a.skill>=4&&Math.abs(a.z-playerZ)<26&&Math.random()<.36){
         a.targetX=clamp(lateral+(Math.random()>.5?3.6:-3.6),-maxLat*.88,maxLat*.88);
       } else {
         const candidate=LANES_8[Math.floor(Math.random()*LANES_8.length)];
-        if(Math.abs(candidate-lateral)>3.2||Math.abs(a.z-playerZ)>18){
+        if(Math.abs(candidate-lateral)>3.2||Math.abs(a.z-playerZ)>16){
           a.targetX=candidate;
         }
       }
     }
 
-    const steerPull=(a.targetX-a.x)*3.8;
-    a.latVel=lerp(a.latVel,a.stunTimer>0?a.latVel*.92:steerPull,Math.min(1,dt*6.5));
+    const steerPull=(a.targetX-a.x)*4.1;
+    a.latVel=lerp(a.latVel,a.stunTimer>0?a.latVel*.92:steerPull,Math.min(1,dt*6.8));
     a.x=clamp(a.x+a.latVel*dt,-maxLat,maxLat);
     if(Math.abs(a.x)>=maxLat*.98)a.latVel*=-.5;
 
@@ -2127,7 +2070,9 @@ function updateAI(dt){
 
 function cameraUpdate(dt){
   const boost=(held.nitro||keys.Space||keys.ShiftLeft)&&nitro>0&&state==='RACING';
-  const targetFov=boost?77:(66+speed*.025);
+  const mode=CAM_MODES[camModeIdx];
+  const baseFov=mode==='HOOD'?74:(mode==='FAR'?68:66);
+  const targetFov=boost?(baseFov+11):(baseFov+speed*.024);
   camera.fov=lerp(camera.fov,targetFov,Math.min(1,dt*6));
   camera.updateProjectionMatrix();
 
@@ -2138,14 +2083,34 @@ function cameraUpdate(dt){
     sy=(Math.random()-.5)*shakeIntensity;
   }
 
-  const desiredX=lateral*.74+sx;
-  const desiredY=4.75+sy;
-  const desiredZ=playerZ+11.5;
+  let desiredX,desiredY,desiredZ,lookX,lookY,lookZ;
+  if(mode==='HOOD'){
+    desiredX=lateral+sx*.4;
+    desiredY=1.72+sy*.4;
+    desiredZ=playerZ-.55;
+    lookX=lateral-latVel*.04;
+    lookY=1.35;
+    lookZ=playerZ-26;
+  } else if(mode==='FAR'){
+    desiredX=lateral*.65+sx;
+    desiredY=7.2+sy;
+    desiredZ=playerZ+16.5;
+    lookX=lateral*.75;
+    lookY=1.2;
+    lookZ=playerZ-20;
+  } else {
+    desiredX=lateral*.74+sx;
+    desiredY=4.75+sy;
+    desiredZ=playerZ+11.5;
+    lookX=lateral*.82;
+    lookY=1.25;
+    lookZ=playerZ-17;
+  }
 
   camera.position.x=lerp(camera.position.x,desiredX,1-Math.pow(.0001,dt));
-  camera.position.y=desiredY;
+  camera.position.y=lerp(camera.position.y,desiredY,Math.min(1,dt*10));
   camera.position.z=desiredZ;
-  camera.lookAt(lateral*.82,1.25,playerZ-17);
+  camera.lookAt(lookX,lookY,lookZ);
 }
 
 let lastFrameTime=performance.now();
@@ -2158,7 +2123,6 @@ function animate(now){
   if(elapsedMs<minInterval)return;
   lastFrameTime=now;
 
-  // Live FTS / FPS Measurement & Auto CPU/Thermal Protection
   fpsFrames++;
   fpsTimer+=elapsedMs;
   if(fpsTimer>=350){
@@ -2202,9 +2166,9 @@ function animate(now){
     updatePlayer(dt);
     if(state==='RACING'){
       updateAI(dt);
-      resolveCarCollisions();
-      updateAndResolveHazards(dt);
+      resolveCarCollisions(dt);
       $('position').textContent=rank()+'/10';
+      updateGapTelemetry();
     }
     if(messageTime>0){
       messageTime-=dt;
