@@ -1039,4 +1039,1195 @@ function buildProEnvironment(){
           tree.position.set(tx,0,tz);
           g.add(tree);
         }
-        mesh(g,new THREE.BoxGeometry(.22,1.6,CHUNK_LEN*.78),bannerMat
+        mesh(g,new THREE.BoxGeometry(.22,1.6,CHUNK_LEN*.78),bannerMatA,s*(ROAD_WIDTH/2+8.2),1.8,0);
+      }
+    }
+
+    scene.add(g);
+    chunks.push(g);
+  }
+
+  const checkTex=makeCheckeredTexture();
+  const checkMat=new THREE.MeshBasicMaterial({map:checkTex});
+  for(let l=0;l<=5;l++){
+    const gz=-l*LAP_LENGTH;
+    const gg=new THREE.Group();
+    const stripe=mesh(gg,new THREE.PlaneGeometry(ROAD_WIDTH,2.4),checkMat,0,.04,0);
+    stripe.rotation.x=-PI/2;
+    for(let s of [-1,1]){
+      const pil=mesh(gg,new THREE.BoxGeometry(.9,10.5,.9),mat(0x283a4b,.4,.7),s*(ROAD_WIDTH/2+1.2),5.25,0);
+      pil.castShadow=true;
+    }
+    mesh(gg,new THREE.BoxGeometry(ROAD_WIDTH+3.6,1.6,1.2),mat(0x0c2238,.35,.6),0,9.8,0);
+    const label=l===0?'START':(l===totalLaps?'FINISH':'LAP '+l);
+    const gantryTex=makeBannerTexture(label,'#061a2e','#0a3d62','#ffe477');
+    const signMesh=mesh(gg,new THREE.BoxGeometry(ROAD_WIDTH*.85,1.25,.15),new THREE.MeshBasicMaterial({map:gantryTex}),0,9.8,.65);
+    for(let lx=-9;lx<=9;lx+=3){
+      mesh(gg,new THREE.CylinderGeometry(.28,.28,.35,14),
+        new THREE.MeshStandardMaterial({color:l===0?0x00ff88:0xffb52e,emissive:l===0?0x00ff88:0xffb52e,emissiveIntensity:1.6}),
+        lx,8.7,.55).rotation.x=PI/2;
+    }
+    gg.position.set(0,0,gz);
+    scene.add(gg);
+    gantries.push({group:gg,signMesh,lapIndex:l});
+  }
+}
+
+function updateGantryLabels(){
+  gantries.forEach(item=>{
+    const l=item.lapIndex;
+    const label=l===0?'START LINE':(l===totalLaps?'FINISH LINE':(l<totalLaps?'LAP '+(l+1)+' GATE':'SECTOR'));
+    const tex=makeBannerTexture(label,'#061a2e','#0a3d62',l===totalLaps?'#ffe477':'#00e5ff');
+    item.signMesh.material.map.dispose();
+    item.signMesh.material.map=tex;
+    item.signMesh.material.needsUpdate=true;
+    item.group.visible=l<=totalLaps;
+  });
+}
+
+// =========================================================================
+// PREMIUM PROCEDURAL SUPERCAR SOUND ENGINE + IMPACT CRASH FX
+// =========================================================================
+let audio=null,subOsc=null,midOsc=null,growlOsc=null,engineFilter=null,engineGain=null;
+let windGain=null,tireGain=null,turboOsc=null,turboGain=null,masterGain=null;
+let soundOn=localStorage.getItem('nitroSoundOn')!=='false';
+let currentGear=1;
+
+function syncSoundUI(){
+  $('soundBtn').textContent=soundOn?'🔊':'🔇';
+  $('settingsSoundBtn').textContent=soundOn?'🔊 SOUND: ON':'🔇 SOUND: OFF';
+  $('soundStateLabel').textContent=soundOn?'ON':'OFF';
+  $('soundStateLabel').style.color=soundOn?'#43dc85':'#ff526a';
+}
+
+function initAudio(){
+  try{
+    if(audio){if(audio.state==='suspended')audio.resume();return;}
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    audio=new AC();
+    masterGain=audio.createGain();
+    masterGain.gain.value=.75;
+    masterGain.connect(audio.destination);
+
+    subOsc=audio.createOscillator();subOsc.type='sine';
+    midOsc=audio.createOscillator();midOsc.type='triangle';
+    growlOsc=audio.createOscillator();growlOsc.type='sawtooth';
+
+    const subGain=audio.createGain();subGain.gain.value=.55;
+    const midGain=audio.createGain();midGain.gain.value=.32;
+    const growlGain=audio.createGain();growlGain.gain.value=.16;
+
+    engineFilter=audio.createBiquadFilter();
+    engineFilter.type='lowpass';
+    engineFilter.frequency.value=240;
+    engineFilter.Q.value=1.2;
+
+    engineGain=audio.createGain();
+    engineGain.gain.value=0;
+
+    subOsc.connect(subGain);subGain.connect(engineFilter);
+    midOsc.connect(midGain);midGain.connect(engineFilter);
+    growlOsc.connect(growlGain);growlGain.connect(engineFilter);
+
+    engineFilter.connect(engineGain);
+    engineGain.connect(masterGain);
+
+    subOsc.start();midOsc.start();growlOsc.start();
+
+    const bufLen=audio.sampleRate*2;
+    const noiseBuf=audio.createBuffer(1,bufLen,audio.sampleRate);
+    const nd=noiseBuf.getChannelData(0);
+    for(let i=0;i<bufLen;i++)nd[i]=(Math.random()*2-1)*.35;
+
+    const windSrc=audio.createBufferSource();
+    windSrc.buffer=noiseBuf;windSrc.loop=true;
+    const windFilter=audio.createBiquadFilter();
+    windFilter.type='lowpass';windFilter.frequency.value=320;
+    windGain=audio.createGain();windGain.gain.value=0;
+    windSrc.connect(windFilter);windFilter.connect(windGain);windGain.connect(masterGain);
+    windSrc.start();
+
+    const tireSrc=audio.createBufferSource();
+    tireSrc.buffer=noiseBuf;tireSrc.loop=true;
+    const tireFilter=audio.createBiquadFilter();
+    tireFilter.type='bandpass';tireFilter.frequency.value=950;tireFilter.Q.value=1.4;
+    tireGain=audio.createGain();tireGain.gain.value=0;
+    tireSrc.connect(tireFilter);tireFilter.connect(tireGain);tireGain.connect(masterGain);
+    tireSrc.start();
+
+    turboOsc=audio.createOscillator();turboOsc.type='sine';
+    turboGain=audio.createGain();turboGain.gain.value=0;
+    turboOsc.connect(turboGain);turboGain.connect(masterGain);
+    turboOsc.start();
+  }catch(e){}
+}
+
+function playTone(freq,dur,type='sine',vol=.12,delay=0){
+  if(!audio||!soundOn)return;
+  try{
+    const t=audio.currentTime+delay;
+    const o=audio.createOscillator();
+    const g=audio.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(.001,t);
+    g.gain.linearRampToValueAtTime(vol,t+.015);
+    g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+    o.connect(g);g.connect(masterGain);
+    o.start(t);o.stop(t+dur+.02);
+  }catch(e){}
+}
+
+function playCrashSound(intensity=1){
+  if(!audio||!soundOn)return;
+  const nowPerf=performance.now();
+  if(nowPerf-lastCrashSound<120)return;
+  lastCrashSound=nowPerf;
+  try{
+    const t=audio.currentTime;
+    const vol=clamp(intensity,.25,1.0);
+    const o=audio.createOscillator();
+    const og=audio.createGain();
+    o.type='triangle';
+    o.frequency.setValueAtTime(115*vol+45,t);
+    o.frequency.exponentialRampToValueAtTime(32,t+.18);
+    og.gain.setValueAtTime(.28*vol,t);
+    og.gain.exponentialRampToValueAtTime(.001,t+.19);
+    o.connect(og);og.connect(masterGain);
+    o.start(t);o.stop(t+.2);
+
+    const len=Math.floor(audio.sampleRate*.16);
+    const b=audio.createBuffer(1,len,audio.sampleRate);
+    const d=b.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.4);
+    const src=audio.createBufferSource();src.buffer=b;
+    const f=audio.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(620,t);f.Q.value=.9;
+    const ng=audio.createGain();ng.gain.setValueAtTime(.22*vol,t);ng.gain.exponentialRampToValueAtTime(.001,t+.16);
+    src.connect(f);f.connect(ng);ng.connect(masterGain);
+    src.start(t);
+  }catch(e){}
+}
+
+function playShiftWhoosh(){
+  if(!audio||!soundOn)return;
+  try{
+    const t=audio.currentTime;
+    const len=Math.floor(audio.sampleRate*.14);
+    const b=audio.createBuffer(1,len,audio.sampleRate);
+    const d=b.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=audio.createBufferSource();src.buffer=b;
+    const f=audio.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(750,t);f.Q.value=1.2;
+    const g=audio.createGain();g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);
+    src.connect(f);f.connect(g);g.connect(masterGain);
+    src.start(t);
+  }catch(e){}
+}
+
+function playWinFanfare(){
+  playTone(523.25,.16,'triangle',.14,0);
+  playTone(659.25,.16,'triangle',.14,.13);
+  playTone(783.99,.16,'triangle',.14,.26);
+  playTone(1046.5,.45,'triangle',.16,.39);
+}
+
+function computeGearAndRpm(spd){
+  const thresholds=[0,68,126,184,240,298,480];
+  let g=1;
+  for(let i=1;i<=6;i++){
+    if(spd>=thresholds[i-1])g=i;
+  }
+  const low=thresholds[g-1],high=thresholds[g];
+  const ratio=clamp((spd-low)/(high-low),0,1);
+  const normRpm=g===1?(.18+ratio*.82):(.36+ratio*.64);
+  return {gear:g,normRpm};
+}
+
+function audioUpdate(){
+  if(!audio||!soundOn)return;
+  const now=audio.currentTime;
+  const active=state==='RACING'||state==='COUNTDOWN';
+  const boost=(held.nitro||keys.Space||keys.ShiftLeft)&&nitro>0&&state==='RACING';
+  const throttle=held.accelerate||keys.ArrowUp||keys.KeyW||boost;
+
+  const {gear,normRpm}=computeGearAndRpm(speed);
+  if(state==='RACING'&&gear!==currentGear){
+    if(gear>currentGear&&speed>40)playShiftWhoosh();
+    currentGear=gear;
+  }
+  $('gearHud').textContent=currentGear;
+
+  const revBoost=(state==='COUNTDOWN'&&throttle)?.28:0;
+  const effectiveRpm=clamp(normRpm+revBoost+(boost?.12:0),0,1.15);
+  const baseFreq=35+effectiveRpm*66;
+
+  subOsc.frequency.setTargetAtTime(baseFreq,now,.045);
+  midOsc.frequency.setTargetAtTime(baseFreq*1.5,now,.045);
+  growlOsc.frequency.setTargetAtTime(baseFreq*2.0,now,.045);
+
+  const cutoff=175+effectiveRpm*250+(throttle?65:0)+(boost?95:0);
+  engineFilter.frequency.setTargetAtTime(cutoff,now,.06);
+
+  const targetVol=active?(.11+effectiveRpm*.13+(throttle?.04:0)):.0001;
+  engineGain.gain.setTargetAtTime(targetVol,now,.08);
+
+  windGain.gain.setTargetAtTime(active?Math.min(.09,speed/3800):0,now,.15);
+  const slipping=oilSlipTimer>0||Math.abs(latVel)>8.5;
+  tireGain.gain.setTargetAtTime(state==='RACING'&&slipping?Math.min(.05,Math.max(.025,Math.abs(latVel)/250)):0,now,.06);
+
+  turboOsc.frequency.setTargetAtTime(boost?360+speed*.85:180,now,.06);
+  turboGain.gain.setTargetAtTime(boost?.032:0,now,.07);
+}
+
+function toggleSound(){
+  soundOn=!soundOn;
+  localStorage.setItem('nitroSoundOn',String(soundOn));
+  syncSoundUI();
+  if(soundOn){initAudio();playTone(660,.1,'sine',.08);}
+  else if(engineGain)engineGain.gain.setTargetAtTime(0,audio.currentTime,.05);
+}
+
+// =========================================================================
+// SCENE SETUP, BALANCED MODERATE 10-CAR RACE & COLLISION PHYSICS
+// =========================================================================
+function build(){
+  detectHardwarePower();
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x8ec4e6);
+  scene.fog=new THREE.FogExp2(0x9bcbe8,.0020);
+
+  camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,520);
+  renderer=new THREE.WebGLRenderer({antialias:deviceTier!=='LOW',powerPreference:'high-performance'});
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.12;
+  $('game').appendChild(renderer.domElement);
+
+  clock=new THREE.Clock();
+  hemiLight=new THREE.HemisphereLight(0xe4f5ff,0x355230,1.35);
+  scene.add(hemiLight);
+
+  sunLight=new THREE.DirectionalLight(0xffedd2,2.35);
+  sunLight.position.set(-55,95,45);
+  sunLight.shadow.mapSize.set(1024,1024);
+  sunLight.shadow.camera.left=-90;
+  sunLight.shadow.camera.right=90;
+  sunLight.shadow.camera.top=90;
+  sunLight.shadow.camera.bottom=-90;
+  scene.add(sunLight);
+  scene.add(sunLight.target);
+  scene.add(new THREE.DirectionalLight(0x88c2ff,.45));
+
+  applyFpsSettings();
+  syncSoundUI();
+  buildProEnvironment();
+  buildRoadHazards();
+  initSparks();
+  player=makeCar(cars[0].color,true);
+  scene.add(player.group);
+  recycleRoadChunks();
+
+  bind();
+  window.addEventListener('resize',resize);
+  requestAnimationFrame(animate);
+}
+
+function syncCoinsUI(){
+  const val=Math.max(0,Math.round(coins));
+  $('homeCoinsBadge').textContent='🪙 '+val;
+  $('garageCoinsVal').textContent='🪙 '+val;
+}
+
+function setCar(i){
+  carIndex=(i+cars.length)%cars.length;
+  const st=getEffectiveCarStats(carIndex);
+  $('carName').textContent=st.base.name;
+  $('carStats').textContent='TOP SPEED '+st.effectiveMax+' KM/H · HANDLING '+st.effectiveHandling+' · '+st.base.trait;
+  $('carUpgradeSummary').textContent='⚙️ ENGINE LV.'+st.up.engine+' · 🛞 TYRES LV.'+st.up.tyres+' · 🛡️ '+Math.round(st.up.condition)+'% HEALTH';
+  let c='#'+st.base.color.toString(16).padStart(6,'0');
+  $('carColor').style.background=c;
+  $('carColor').style.boxShadow='0 0 20px '+c;
+  syncCoinsUI();
+  if($('garageOverlay').style.display==='flex')renderGarage();
+}
+$('carPrev').onclick=()=>setCar(carIndex-1);
+$('carNext').onclick=()=>setCar(carIndex+1);
+
+// =========================================================================
+// REPAIR & UPGRADE GARAGE UI + PAID TRANSACTIONS
+// =========================================================================
+function showGarageToast(text,color='#ffe477'){
+  $('garageToast').style.color=color;
+  $('garageToast').textContent=text;
+  clearTimeout(window._gToastTimer);
+  window._gToastTimer=setTimeout(()=>{$('garageToast').textContent='';},2400);
+}
+
+function renderGarage(){
+  syncCoinsUI();
+  const st=getEffectiveCarStats(carIndex);
+  const up=st.up;
+  const cond=Math.round(up.condition);
+
+  $('garageCarName').textContent=st.base.name;
+  $('garageCarSpecs').textContent='SPEED '+st.effectiveMax+' KM/H · GRIP '+st.effectiveHandling+' · ACCEL '+Math.round(st.effectiveAcc);
+
+  // 1. Paid Repair Section
+  $('repairPctBadge').textContent=cond+'% HEALTH';
+  const hColor=cond>70?'#43dc85':(cond>40?'#ffe477':'#ff526a');
+  $('repairPctBadge').style.borderColor=hColor;
+  $('repairPctBadge').style.color=hColor;
+  $('repairHealthBar').style.width=cond+'%';
+  $('repairHealthBar').style.background=cond>70?'linear-gradient(90deg,#43dc85,#00e5ff)':(cond>40?'#ffb52e':'#ff526a');
+
+  const repCost=getRepairCost(cond);
+  const repBtn=$('repairCarBtn');
+  if(cond>=100){
+    $('repairStatusDesc').textContent='Car is at 100% peak health! Road barriers & collisions cause wear and reduce speed.';
+    repBtn.textContent='✅ CAR AT 100% (NO REPAIR NEEDED)';
+    repBtn.classList.add('disabledBtn');
+  } else {
+    const penaltyPct=Math.round((1-st.condFactor)*100);
+    $('repairStatusDesc').textContent='Damaged ('+cond+'%): Losing ~'+penaltyPct+'% speed & power. Repair with Coins to restore 100%!';
+    repBtn.textContent='🔧 REPAIR TO 100% (🪙 '+repCost+' COINS)';
+    if(coins>=repCost)repBtn.classList.remove('disabledBtn');
+    else repBtn.classList.add('disabledBtn');
+  }
+
+  // 2. Engine Upgrade Section
+  $('engineLvlBadge').textContent='LV. '+up.engine+' / 6';
+  const engBonusTotal=(up.engine-1)*10;
+  const engBtn=$('upgradeEngineBtn');
+  if(up.engine>=6){
+    $('engineUpgradeDesc').textContent='MAXED OUT! Current Bonus: +'+engBonusTotal+' KM/H Top Speed & +'+((up.engine-1)*7)+'% Acceleration.';
+    engBtn.textContent='★ ENGINE MAXED (LV. 6)';
+    engBtn.classList.add('disabledBtn');
+  } else {
+    const eCost=getEngineUpgradeCost(up.engine);
+    $('engineUpgradeDesc').textContent='Current Bonus: +'+engBonusTotal+' KM/H · Next Lv.'+(up.engine+1)+': +10 KM/H Speed & +7% Accel.';
+    engBtn.textContent='⚙️ UPGRADE ENGINE → LV.'+(up.engine+1)+' (🪙 '+eCost+' COINS)';
+    if(coins>=eCost)engBtn.classList.remove('disabledBtn');
+    else engBtn.classList.add('disabledBtn');
+  }
+
+  // 3. Tyres Upgrade Section
+  $('tyresLvlBadge').textContent='LV. '+up.tyres+' / 6';
+  const tyreBonusTotal=(up.tyres-1)*10;
+  const tyreBtn=$('upgradeTyresBtn');
+  if(up.tyres>=6){
+    $('tyresUpgradeDesc').textContent='MAXED OUT! Current Bonus: +'+tyreBonusTotal+'% Steering Grip & Oil-Slick Recovery.';
+    tyreBtn.textContent='★ TYRES MAXED (LV. 6)';
+    tyreBtn.classList.add('disabledBtn');
+  } else {
+    const tCost=getTyresUpgradeCost(up.tyres);
+    $('tyresUpgradeDesc').textContent='Current Bonus: +'+tyreBonusTotal+'% Grip · Next Lv.'+(up.tyres+1)+': +10% Steering & Oil-Slick Recovery.';
+    tyreBtn.textContent='🛞 UPGRADE TYRES → LV.'+(up.tyres+1)+' (🪙 '+tCost+' COINS)';
+    if(coins>=tCost)tyreBtn.classList.remove('disabledBtn');
+    else tyreBtn.classList.add('disabledBtn');
+  }
+}
+
+function openGarage(){
+  initAudio();
+  $('garageOverlay').style.display='flex';
+  renderGarage();
+}
+
+$('repairCarBtn').onclick=()=>{
+  const up=getCarState(carIndex);
+  const cond=Math.round(up.condition);
+  if(cond>=100){
+    showGarageToast('Car is already at 100% health!','#8affbe');
+    return;
+  }
+  const cost=getRepairCost(cond);
+  if(coins<cost){
+    playTone(180,.18,'sawtooth',.12);
+    showGarageToast('❌ Not enough Coins! Need 🪙 '+cost+' Coins (Win levels to earn Coins).','#ff8495');
+    return;
+  }
+  coins-=cost;
+  up.condition=100;
+  saveEconomy();
+  playTone(620,.12,'triangle',.14,0);
+  playTone(880,.18,'triangle',.14,.1);
+  setCar(carIndex);
+  showGarageToast('✅ Car Repaired to 100% (-🪙 '+cost+' Coins)!','#43dc85');
+};
+
+$('upgradeEngineBtn').onclick=()=>{
+  const up=getCarState(carIndex);
+  if(up.engine>=6)return;
+  const cost=getEngineUpgradeCost(up.engine);
+  if(coins<cost){
+    playTone(180,.18,'sawtooth',.12);
+    showGarageToast('❌ Need 🪙 '+cost+' Coins for Engine Upgrade! Win races to earn Coins.','#ff8495');
+    return;
+  }
+  coins-=cost;
+  up.engine++;
+  saveEconomy();
+  playTone(520,.11,'triangle',.14,0);
+  playTone(780,.16,'triangle',.14,.09);
+  setCar(carIndex);
+  showGarageToast('⚙️ Engine Upgraded to Lv.'+up.engine+' (+10 KM/H Top Speed)!','#ffe477');
+};
+
+$('upgradeTyresBtn').onclick=()=>{
+  const up=getCarState(carIndex);
+  if(up.tyres>=6)return;
+  const cost=getTyresUpgradeCost(up.tyres);
+  if(coins<cost){
+    playTone(180,.18,'sawtooth',.12);
+    showGarageToast('❌ Need 🪙 '+cost+' Coins for Tyres Upgrade! Win races to earn Coins.','#ff8495');
+    return;
+  }
+  coins-=cost;
+  up.tyres++;
+  saveEconomy();
+  playTone(560,.11,'triangle',.14,0);
+  playTone(840,.16,'triangle',.14,.09);
+  setCar(carIndex);
+  showGarageToast('🛞 Racing Tyres Upgraded to Lv.'+up.tyres+' (+10% Grip & Control)!','#75f3ff');
+};
+
+function renderLevels(){
+  let grid=$('levelGrid');grid.innerHTML='';
+  for(let i=1;i<=50;i++){
+    let isLocked=i>maxUnlocked;
+    let isDone=completed.includes(i);
+    let isSel=i===selectedLevel;
+    let b=document.createElement('button');
+    b.className='level'+(isLocked?' locked':'')+(isDone?' done':'')+(isSel?' activeLvl':'');
+    b.textContent=isLocked?'🔒 '+i:(i+(isDone?' ✓':''));
+    b.disabled=isLocked;
+    if(!isLocked){
+      b.onclick=()=>{selectedLevel=i;updateLevelUI()};
+    }
+    grid.appendChild(b);
+  }
+  const diff=getDifficultyInfo(selectedLevel);
+  $('difficultyBadge').textContent='LEVEL '+selectedLevel+' · '+diff.tier;
+  const replayTag=completed.includes(selectedLevel)?' (WON · REPLAYABLE)':'';
+  $('progressText').textContent='SELECTED: LEVEL '+selectedLevel+replayTag+' · '+completed.length+'/50 WON';
+}
+
+function updateLevelUI(){
+  renderLevels();
+  const isReplay=completed.includes(selectedLevel);
+  $('startBtn').textContent=(isReplay?'REPLAY LEVEL ':'START LEVEL ')+selectedLevel+' ▶';
+}
+
+$('laps3').onclick=()=>{totalLaps=3;$('laps3').classList.add('selected');$('laps5').classList.remove('selected')};
+$('laps5').onclick=()=>{totalLaps=5;$('laps5').classList.add('selected');$('laps3').classList.remove('selected')};
+
+// TRUE MODERATE DIFFICULTY CURVE (Levels 1 to 50)
+function levelAI(i){
+  // i = 0..8 (0-3 midfield pack, 4-6 challengers, 7-8 podium rivals)
+  // Level 1: 248 - 266 km/h (Starter Viper GT is 286 km/h — competitive, not trivially easy!)
+  // Level 25: 279 - 297 km/h
+  // Level 50: 312 - 330 km/h (Winnable with upgraded supercars & clean obstacle dodging)
+  const base=246+level*1.32;
+  return base+i*2.1+Math.random()*2.5;
+}
+
+function resetCars(){
+  if(player)scene.remove(player.group);
+  ai.forEach(a=>scene.remove(a.car.group));
+  ai=[];
+
+  player=makeCar(cars[carIndex].color,true);
+  scene.add(player.group);
+
+  playerZ=0;progress=0;lateral=0;latVel=0;currentGear=1;
+  playerPitch=0;playerRoll=0;playerSpin=0;shakeTime=0;oilSlipTimer=0;
+  player.group.position.set(0,0,0);
+  player.group.rotation.set(0,0,0);
+
+  // 9 AI Rivals in staggered starting grid across the 34m 8-Lane Highway (10 cars total!)
+  const gridSlots=[
+    {x:-10.5,z:-8.0},
+    {x: 10.5,z:-8.0},
+    {x: -6.3,z:-14.5},
+    {x:  6.3,z:-14.5},
+    {x:  0.0,z:-21.0},
+    {x:-12.6,z:-27.5},
+    {x: 12.6,z:-27.5},
+    {x: -6.3,z:-34.0},
+    {x:  6.3,z:-34.0}
+  ];
+
+  for(let i=0;i<9;i++){
+    let car=makeCar(aiColors[i%aiColors.length],false);
+    scene.add(car.group);
+    let slot=gridSlots[i];
+    car.group.position.set(slot.x,0,slot.z);
+    ai.push({
+      car,
+      z:slot.z,
+      x:slot.x,
+      targetX:slot.x,
+      latVel:0,
+      roll:0,
+      pitch:0,
+      spin:0,
+      stunTimer:0,
+      nitro:45+i*5,
+      boosting:false,
+      boostTimer:0,
+      laneTimer:1.4+Math.random()*1.8,
+      progress:-slot.z/LAP_LENGTH,
+      speed:0,
+      topSpeed:levelAI(i),
+      skill:i
+    });
+  }
+
+  updateGantryLabels();
+  resetHazardsForRace();
+  recycleRoadChunks();
+}
+
+function recycleRoadChunks(){
+  const baseIdx=Math.floor((-playerZ)/CHUNK_LEN)-4;
+  for(let i=0;i<NUM_CHUNKS;i++){
+    const worldIdx=baseIdx+i;
+    const chunk=chunks[((worldIdx%NUM_CHUNKS)+NUM_CHUNKS)%NUM_CHUNKS];
+    chunk.position.z=-worldIdx*CHUNK_LEN;
+  }
+  if(skyDome)skyDome.position.set(0,0,playerZ);
+  distantMountains.forEach(m=>{
+    m.obj.position.set(m.baseX,0,playerZ+m.baseZ);
+  });
+  sunLight.position.set(-55,95,playerZ+45);
+  sunLight.target.position.set(0,0,playerZ-30);
+  sunLight.target.updateMatrixWorld();
+}
+
+function startRace(){
+  initAudio();
+  level=selectedLevel;
+  resetCars();
+  speed=0;nitro=100;lap=1;raceTime=0;finished=false;
+  state='COUNTDOWN';countdown=3;lastCountInt=4;
+  held={left:false,right:false,accelerate:false,brake:false,nitro:false};
+
+  $('overlay').style.display='none';
+  $('settingsOverlay').style.display='none';
+  $('garageOverlay').style.display='none';
+  $('hud').style.display='flex';
+  $('telemetryRow').style.display='flex';
+  updateFtsDisplay(targetFps===120?60:targetFps);
+  updateCondHud();
+  $('raceBottom').style.display='flex';
+  $('speedPanel').style.display='block';
+  $('countdown').style.display='block';
+  $('message').style.display='none';
+  $('lap').textContent='1/'+totalLaps;
+  $('position').textContent='10/10';
+  $('gearHud').textContent='1';
+  $('timer').textContent='00:00';
+  $('nitroFill').style.width='100%';
+  $('pauseOverlay').style.display='none';
+}
+
+$('startBtn').onclick=startRace;
+$('againBtn').onclick=startRace;
+
+function goHome(){
+  state='MENU';
+  $('overlay').style.display='flex';
+  $('menuPanel').style.display='block';
+  $('results').style.display='none';
+  $('hud').style.display='none';
+  $('telemetryRow').style.display='none';
+  $('raceBottom').style.display='none';
+  $('speedPanel').style.display='none';
+  $('pauseOverlay').style.display='none';
+  $('settingsOverlay').style.display='none';
+  $('garageOverlay').style.display='none';
+  $('countdown').style.display='none';
+  $('message').style.display='none';
+  setCar(carIndex);
+  updateLevelUI();
+}
+$('menuBtn').onclick=goHome;
+$('homeHudBtn').onclick=goHome;
+$('backHomeBtn').onclick=goHome;
+
+function timeFmt(t){
+  return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+String(Math.floor(t%1*100)).padStart(2,'0');
+}
+
+function rank(){
+  let all=[progress,...ai.map(a=>a.progress)];
+  return 1+all.filter(x=>x>progress).length;
+}
+
+function finish(){
+  if(finished)return;
+  finished=true;
+  let r=rank(),win=r===1;
+  state='FINISHED';
+
+  let earnedCoins=0;
+  if(win){
+    playWinFanfare();
+    earnedCoins=450+level*45+(totalLaps===5?250:0);
+    coins+=earnedCoins;
+    if(!completed.includes(level))completed.push(level);
+    maxUnlocked=Math.max(maxUnlocked,Math.min(50,level+1));
+    localStorage.setItem('nitroCompleted',JSON.stringify(completed));
+    localStorage.setItem('nitroMaxLevel',String(maxUnlocked));
+  }
+  saveEconomy();
+  syncCoinsUI();
+
+  let suffix=r===1?'ST':r===2?'ND':r===3?'RD':'TH';
+  $('resultHeading').textContent=win?'VICTORY! LEVEL CLEARED':'RACE COMPLETE';
+  $('resultPosition').textContent=r+suffix+' / 10';
+  if(win){
+    $('resultCoinsEarned').textContent='🪙 +'+earnedCoins+' COINS EARNED! (TOTAL: '+Math.round(coins)+')';
+    $('resultCoinsEarned').style.borderColor='#ffb52e';
+    $('resultCoinsEarned').style.color='#ffe477';
+  } else {
+    $('resultCoinsEarned').textContent='🪙 0 COINS — FINISH 1ST TO WIN COINS!';
+    $('resultCoinsEarned').style.borderColor='#55dfff55';
+    $('resultCoinsEarned').style.color='#9deaff';
+  }
+  $('resultText').textContent=win?'YOU WIN! USE COINS TO REPAIR & UPGRADE':'SO CLOSE! FINISH 1ST TO WIN COINS & UNLOCK NEXT';
+  $('resultTime').textContent='LEVEL '+level+' · TIME '+timeFmt(raceTime)+' · CAR HEALTH '+Math.round(getCarState(carIndex).condition)+'%';
+
+  const canAdvance=(win||level<maxUnlocked)&&level<50;
+  $('nextBtn').style.display='block';
+  if(canAdvance){
+    $('nextBtn').classList.remove('lockedNext');
+    $('nextBtn').textContent='1) NEXT LEVEL ('+(level+1)+') ▶';
+  } else if(level>=50){
+    $('nextBtn').classList.remove('lockedNext');
+    $('nextBtn').textContent='1) FINAL LEVEL 50 MASTERED 🏆';
+  } else {
+    $('nextBtn').classList.add('lockedNext');
+    $('nextBtn').textContent='1) NEXT LEVEL 🔒 (WIN TO UNLOCK)';
+  }
+
+  $('overlay').style.display='flex';
+  $('menuPanel').style.display='none';
+  $('results').style.display='block';
+  $('hud').style.display='none';
+  $('telemetryRow').style.display='none';
+  $('raceBottom').style.display='none';
+  $('speedPanel').style.display='none';
+  updateLevelUI();
+}
+
+$('nextBtn').onclick=()=>{
+  if(level>=50){
+    goHome();
+    return;
+  }
+  if(level+1<=maxUnlocked){
+    selectedLevel=level+1;
+    $('results').style.display='none';
+    $('menuPanel').style.display='block';
+    updateLevelUI();
+    startRace();
+  } else {
+    $('nextBtn').style.transform='translateX(-6px)';
+    setTimeout(()=>$('nextBtn').style.transform='translateX(6px)',70);
+    setTimeout(()=>$('nextBtn').style.transform='none',140);
+    $('resultText').textContent='WIN LEVEL '+level+' FIRST TO UNLOCK LEVEL '+(level+1)+'!';
+  }
+};
+
+function msg(t){
+  $('message').textContent=t;
+  $('message').style.display='block';
+  messageTime=1.35;
+}
+
+function bind(){
+  let bindBtn=(id,k)=>{
+    let b=$(id),on=e=>{e.preventDefault();held[k]=true;b.setPointerCapture?.(e.pointerId)},off=()=>held[k]=false;
+    b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
+    b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
+  };
+  bindBtn('leftBtn','left');
+  bindBtn('rightBtn','right');
+  bindBtn('accelerateBtn','accelerate');
+  bindBtn('brakeBtn','brake');
+  bindBtn('nitroBtn','nitro');
+
+  window.addEventListener('keydown',e=>{
+    keys[e.code]=true;
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  });
+  window.addEventListener('keyup',e=>keys[e.code]=false);
+
+  history.pushState({nitroGame:true},'','#nitro-race');
+  window.addEventListener('popstate',()=>{
+    history.pushState({nitroGame:true},'','#nitro-race');
+    if(state==='RACING')pause();
+  });
+
+  $('soundBtn').onclick=toggleSound;
+  $('settingsSoundBtn').onclick=toggleSound;
+  $('openSettingsBtn').onclick=()=>{$('settingsOverlay').style.display='flex'};
+  $('closeSettingsBtn').onclick=()=>{$('settingsOverlay').style.display='none'};
+
+  $('openGarageBtn').onclick=openGarage;
+  $('panelGarageBtn').onclick=openGarage;
+  $('closeGarageBtn').onclick=()=>{$('garageOverlay').style.display='none';setCar(carIndex)};
+  $('garagePrevCar').onclick=()=>setCar(carIndex-1);
+  $('garageNextCar').onclick=()=>setCar(carIndex+1);
+
+  $('fpsAuto').onclick=()=>{fpsMode='AUTO';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
+  $('fps30').onclick=()=>{fpsMode='30';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
+  $('fps60').onclick=()=>{fpsMode='60';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
+  $('fps120').onclick=()=>{fpsMode='120';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
+
+  $('pauseBtn').onclick=pause;
+  $('resumeBtn').onclick=()=>{state=prevState;$('pauseOverlay').style.display='none'};
+  $('restartBtn').onclick=startRace;
+}
+
+function pause(){
+  if(state!=='RACING'&&state!=='COUNTDOWN')return;
+  prevState=state;
+  state='PAUSED';
+  $('pauseOverlay').style.display='flex';
+}
+
+function applyCarDamage(amount){
+  const up=getCarState(carIndex);
+  if(up.condition>25){
+    up.condition=Math.max(25,up.condition-amount);
+    updateCondHud();
+  }
+}
+
+// =========================================================================
+// CAR-TO-CAR COLLISION PHYSICS (10-Car Pack + Real Car Wear & Tear)
+// =========================================================================
+function resolveCarCollisions(){
+  const halfW=1.06;
+  const halfL=2.28;
+  const maxLat=ROAD_WIDTH*.455;
+
+  // 1. Player <-> 9 AI Cars
+  for(let i=0;i<ai.length;i++){
+    const a=ai[i];
+    const dx=lateral-a.x;
+    const dz=playerZ-a.z;
+    const overlapX=(halfW*2)-Math.abs(dx);
+    const overlapZ=(halfL*2)-Math.abs(dz);
+
+    if(overlapX>0&&overlapZ>0){
+      const midX=(lateral+a.x)*.5;
+      const midZ=(playerZ+a.z)*.5;
+
+      if(overlapX<overlapZ){
+        const pushDir=dx>=0?1:-1;
+        const sep=overlapX*.52+.05;
+        lateral=clamp(lateral+pushDir*sep,-maxLat,maxLat);
+        a.x=clamp(a.x-pushDir*sep,-maxLat,maxLat);
+        a.targetX=a.x;
+
+        const playerSideForce=Math.abs(latVel);
+        const knockForce=14+playerSideForce*.85+(speed>260?4:0);
+        a.latVel-=pushDir*knockForce;
+        a.roll=pushDir*.26;
+        a.spin=pushDir*.22;
+        a.stunTimer=.52;
+        a.speed*=.90;
+
+        latVel=pushDir*Math.max(6.5,playerSideForce*.45);
+        playerRoll=-pushDir*.18;
+        playerSpin=-pushDir*.12;
+        speed=Math.max(30,speed*.95);
+
+        applyCarDamage(2.5);
+        shakeTime=.18;
+        shakeIntensity=clamp(knockForce/45,.15,.45);
+        spawnSparks(midX,.65,midZ,12);
+        playCrashSound(knockForce/28);
+      } else {
+        const playerBehind=dz>=0;
+        const sep=overlapZ*.54+.08;
+
+        if(playerBehind){
+          playerZ+=sep;
+          a.z-=sep;
+          const relSpd=Math.max(15,speed-a.speed);
+          a.speed=Math.min(a.topSpeed+90,a.speed+relSpd*.5);
+          a.pitch=-.09;
+          a.spin=(dx>=0?-1:1)*.18;
+          a.latVel+=(dx>=0?-1:1)*clamp(relSpd*.18,4,15);
+          a.stunTimer=.48;
+
+          speed=Math.max(25,speed-relSpd*.44);
+          playerPitch=.07;
+
+          applyCarDamage(clamp(relSpd/16,2.0,5.5));
+          shakeTime=.24;
+          shakeIntensity=clamp(relSpd/120,.2,.55);
+          spawnSparks(midX,.65,midZ,16);
+          playCrashSound(relSpd/85);
+        } else {
+          playerZ-=sep;
+          a.z+=sep;
+          const relSpd=Math.max(15,a.speed-speed);
+          speed+=relSpd*.42;
+          playerPitch=-.08;
+          latVel+=(dx>=0?1:-1)*4.5;
+
+          a.speed=Math.max(30,a.speed-relSpd*.5);
+          a.pitch=.08;
+          a.stunTimer=.45;
+
+          applyCarDamage(2.5);
+          shakeTime=.2;
+          shakeIntensity=.3;
+          spawnSparks(midX,.65,midZ,14);
+          playCrashSound(relSpd/90);
+        }
+        progress=(-playerZ)/LAP_LENGTH;
+        a.progress=(-a.z)/LAP_LENGTH;
+      }
+    }
+  }
+
+  // 2. AI <-> AI Collisions across all 9 rivals
+  for(let i=0;i<ai.length;i++){
+    for(let j=i+1;j<ai.length;j++){
+      const a=ai[i],b=ai[j];
+      const dx=a.x-b.x;
+      const dz=a.z-b.z;
+      const overlapX=(halfW*2)-Math.abs(dx);
+      const overlapZ=(halfL*2)-Math.abs(dz);
+
+      if(overlapX>0&&overlapZ>0){
+        if(overlapX<overlapZ){
+          const dir=dx>=0?1:-1;
+          const sep=overlapX*.52+.04;
+          a.x=clamp(a.x+dir*sep,-maxLat,maxLat);
+          b.x=clamp(b.x-dir*sep,-maxLat,maxLat);
+          a.latVel+=dir*8;
+          b.latVel-=dir*8;
+          a.roll=-dir*.16;
+          b.roll=dir*.16;
+          a.speed*=.97;
+          b.speed*=.97;
+        } else {
+          const aBehind=dz>=0;
+          const sep=overlapZ*.52+.05;
+          if(aBehind){
+            a.z+=sep;b.z-=sep;
+            b.speed+=Math.max(8,(a.speed-b.speed)*.4);
+            a.speed*=.92;
+            b.pitch=-.06;a.pitch=.06;
+          } else {
+            b.z+=sep;a.z-=sep;
+            a.speed+=Math.max(8,(b.speed-a.speed)*.4);
+            b.speed*=.92;
+            a.pitch=-.06;b.pitch=.06;
+          }
+        }
+        spawnSparks((a.x+b.x)*.5,.6,(a.z+b.z)*.5,6);
+      }
+    }
+  }
+}
+
+function updatePlayer(dt){
+  const st=getEffectiveCarStats(carIndex);
+  const up=st.up;
+  let left=held.left||keys.ArrowLeft||keys.KeyA;
+  let right=held.right||keys.ArrowRight||keys.KeyD;
+  let go=held.accelerate||keys.ArrowUp||keys.KeyW;
+  let brake=held.brake||keys.ArrowDown||keys.KeyS;
+  let steer=(right?1:0)-(left?1:0);
+  let boost=(held.nitro||keys.Space||keys.ShiftLeft)&&nitro>0;
+
+  if(oilSlipTimer>0)oilSlipTimer=Math.max(0,oilSlipTimer-dt);
+
+  // Slipstream Draft Bonus when tucking behind an AI car
+  let drafting=false;
+  for(let i=0;i<ai.length;i++){
+    const dz=playerZ-ai[i].z;
+    if(dz>5.5&&dz<22&&Math.abs(lateral-ai[i].x)<1.65){
+      drafting=true;
+      break;
+    }
+  }
+
+  let accelerating=go||boost;
+  let maxSpd=st.effectiveMax+Math.min(35,level*.65)+(drafting?18:0);
+
+  if(boost)nitro=Math.max(0,nitro-23*dt);
+  else nitro=Math.min(100,nitro+(drafting?12.5:10)*dt);
+
+  if(accelerating){
+    speed=Math.min(boost?maxSpd+104:maxSpd,speed+(boost?st.effectiveAcc*1.92:st.effectiveAcc)*dt);
+  }else{
+    speed=Math.max(0,speed-26*dt);
+  }
+  if(brake)speed=Math.max(0,speed-245*dt);
+
+  // Upgraded Tyres improve steering speed, responsiveness & oil-slick grip
+  const tyreGripFactor=1+(up.tyres-1)*0.07;
+  const slipPenalty=oilSlipTimer>0?0.48:1.0;
+  let steerTarget=steer*(16.2+speed*.032)*(st.effectiveHandling/1.85)*tyreGripFactor*slipPenalty;
+  if(oilSlipTimer>0){
+    steerTarget+=Math.sin(performance.now()*.022)*oilSlipDir*8.5;
+  }
+  latVel=lerp(latVel,steerTarget,Math.min(1,dt*(12+(up.tyres-1)*1.4)*slipPenalty));
+  if(!steer&&oilSlipTimer<=0)latVel=lerp(latVel,0,Math.min(1,dt*(4.5+(up.tyres-1)*.5)));
+
+  const maxLat=ROAD_WIDTH*.455;
+  lateral=clamp(lateral+latVel*dt,-maxLat,maxLat);
+  if(Math.abs(lateral)>ROAD_WIDTH*.425){
+    const curbPenalty=Math.max(35,90-(up.tyres-1)*10);
+    speed=Math.max(0,speed-curbPenalty*dt);
+    applyCarDamage(1.4*dt);
+  }
+
+  playerPitch=lerp(playerPitch,0,Math.min(1,dt*8));
+  playerRoll=lerp(playerRoll,0,Math.min(1,dt*7));
+  playerSpin=lerp(playerSpin,0,Math.min(1,dt*8));
+
+  let metersPerSec=speed*0.42;
+  playerZ-=metersPerSec*dt;
+  progress=(-playerZ)/LAP_LENGTH;
+
+  player.group.position.set(lateral,0,playerZ);
+  player.group.rotation.x=playerPitch;
+  player.group.rotation.y=-latVel*.016+playerSpin;
+  player.group.rotation.z=lerp(player.group.rotation.z,-latVel*.011+playerRoll,Math.min(1,dt*8));
+  player.wheels.forEach(w=>w.rotation.x-=metersPerSec*dt*2.4);
+
+  player.tailLights.forEach(tl=>tl.material.emissiveIntensity=brake?4.2:1.2);
+  player.flames.forEach((fl,idx)=>{
+    fl.visible=boost;
+    if(boost)fl.scale.set(1,0.85+Math.sin(performance.now()*.04+idx)*.25,1);
+  });
+
+  recycleRoadChunks();
+
+  let newLap=Math.floor(progress)+1;
+  if(newLap>lap){
+    lap=newLap;
+    if(lap<=totalLaps){
+      $('lap').textContent=lap+'/'+totalLaps;
+      playTone(784,.18,'triangle',.12);
+      msg(lap===totalLaps?'FINAL LAP!':'LAP '+lap+'!');
+    }
+    if(lap>totalLaps){
+      finish();
+      return;
+    }
+  }
+
+  $('speed').textContent=Math.round(speed);
+  $('speedLarge').textContent=Math.round(speed);
+  $('nitroFill').style.width=nitro+'%';
+}
+
+function updateAI(dt){
+  const maxLat=ROAD_WIDTH*.455;
+  // Balanced Moderate Launch Acceleration
+  const accelRate=2.35+Math.min(.95,level*.018);
+
+  ai.forEach((a,idx)=>{
+    if(a.stunTimer>0)a.stunTimer-=dt;
+
+    // Competitive Moderate AI Nitro Boosts
+    if(!a.boosting){
+      a.nitro=Math.min(100,a.nitro+(6.8+level*.11)*dt);
+      const behindPlayer=(a.z-playerZ)>8;
+      const triggerChance=(0.11+level*.007+(behindPlayer?.12:0))*dt;
+      if(a.nitro>58&&raceTime>2.4&&Math.random()<triggerChance){
+        a.boosting=true;
+        a.boostTimer=1.15+Math.min(1.2,level*.022);
+      }
+    } else {
+      a.boostTimer-=dt;
+      a.nitro=Math.max(0,a.nitro-30*dt);
+      if(a.boostTimer<=0||a.nitro<=0)a.boosting=false;
+    }
+
+    // Balanced Catch-Up so podium rivals stay in the fight without unfair rubber-banding
+    const gapBehindPlayer=a.z-playerZ;
+    let catchupBonus=0;
+    if(gapBehindPlayer>24&&a.skill>=4){
+      catchupBonus=Math.min(18+level*.32,gapBehindPlayer*.20);
+    }
+
+    const boostBonus=a.boosting?(32+Math.min(22,level*.42)):0;
+    const targetSpd=(a.topSpeed+catchupBonus+boostBonus)*(0.98+Math.sin(raceTime*1.5+idx)*.025);
+    a.speed=lerp(a.speed,targetSpd,Math.min(1,dt*accelRate));
+
+    let mps=a.speed*0.42;
+    a.z-=mps*dt;
+    a.progress=(-a.z)/LAP_LENGTH;
+
+    // Smart Obstacle Avoidance + Lane Switching across 8 Lanes
+    a.laneTimer-=dt;
+    let dangerAhead=false;
+    for(let hIdx=0;hIdx<roadHazards.length;hIdx++){
+      const h=roadHazards[hIdx];
+      if(!h.active||h.knocked||(h.type!=='BARRIER'&&h.type!=='BARRELS'))continue;
+      const dz=a.z-h.z;
+      if(dz>4&&dz<44&&Math.abs(a.targetX-h.x)<3.2){
+        dangerAhead=true;
+        const safeLanes=LANES_8.filter(lx=>Math.abs(lx-h.x)>4.0);
+        if(safeLanes.length){
+          a.targetX=safeLanes[Math.floor(Math.random()*safeLanes.length)];
+          a.laneTimer=1.2;
+        }
+        break;
+      }
+    }
+
+    if(!dangerAhead&&a.laneTimer<=0&&a.stunTimer<=0){
+      a.laneTimer=1.6+Math.random()*2.1;
+      if(level>=14&&a.skill>=5&&Math.abs(a.z-playerZ)<24&&Math.random()<.30){
+        a.targetX=clamp(lateral+(Math.random()>.5?3.6:-3.6),-maxLat*.88,maxLat*.88);
+      } else {
+        const candidate=LANES_8[Math.floor(Math.random()*LANES_8.length)];
+        if(Math.abs(candidate-lateral)>3.2||Math.abs(a.z-playerZ)>18){
+          a.targetX=candidate;
+        }
+      }
+    }
+
+    const steerPull=(a.targetX-a.x)*3.8;
+    a.latVel=lerp(a.latVel,a.stunTimer>0?a.latVel*.92:steerPull,Math.min(1,dt*6.5));
+    a.x=clamp(a.x+a.latVel*dt,-maxLat,maxLat);
+    if(Math.abs(a.x)>=maxLat*.98)a.latVel*=-.5;
+
+    a.roll=lerp(a.roll,0,Math.min(1,dt*6));
+    a.pitch=lerp(a.pitch,0,Math.min(1,dt*7));
+    a.spin=lerp(a.spin,0,Math.min(1,dt*6));
+
+    a.car.group.position.set(a.x,0,a.z);
+    a.car.group.rotation.x=a.pitch;
+    a.car.group.rotation.y=-a.latVel*.022+a.spin;
+    a.car.group.rotation.z=-a.latVel*.012+a.roll;
+    a.car.wheels.forEach(w=>w.rotation.x-=mps*dt*2.4);
+
+    a.car.flames.forEach((fl,fIdx)=>{
+      fl.visible=a.boosting;
+      if(a.boosting)fl.scale.set(1,0.8+Math.sin(performance.now()*.045+fIdx)*.25,1);
+    });
+  });
+}
+
+function cameraUpdate(dt){
+  const boost=(held.nitro||keys.Space||keys.ShiftLeft)&&nitro>0&&state==='RACING';
+  const targetFov=boost?77:(66+speed*.025);
+  camera.fov=lerp(camera.fov,targetFov,Math.min(1,dt*6));
+  camera.updateProjectionMatrix();
+
+  let sx=0,sy=0;
+  if(shakeTime>0){
+    shakeTime-=dt;
+    sx=(Math.random()-.5)*shakeIntensity;
+    sy=(Math.random()-.5)*shakeIntensity;
+  }
+
+  const desiredX=lateral*.74+sx;
+  const desiredY=4.75+sy;
+  const desiredZ=playerZ+11.5;
+
+  camera.position.x=lerp(camera.position.x,desiredX,1-Math.pow(.0001,dt));
+  camera.position.y=desiredY;
+  camera.position.z=desiredZ;
+  camera.lookAt(lateral*.82,1.25,playerZ-17);
+}
+
+let lastFrameTime=performance.now();
+
+function animate(now){
+  requestAnimationFrame(animate);
+
+  const minInterval=targetFps>=120?0:(1000/targetFps)-1.5;
+  const elapsedMs=now-lastFrameTime;
+  if(elapsedMs<minInterval)return;
+  lastFrameTime=now;
+
+  // Live FTS / FPS Measurement & Auto CPU/Thermal Protection
+  fpsFrames++;
+  fpsTimer+=elapsedMs;
+  if(fpsTimer>=350){
+    measuredFps=Math.round((fpsFrames*1000)/fpsTimer);
+    updateFtsDisplay(measuredFps);
+    fpsFrames=0;
+    fpsTimer=0;
+
+    if(fpsMode==='AUTO'&&(state==='RACING'||state==='COUNTDOWN')&&measuredFps<26){
+      lowFpsStreak++;
+      if(lowFpsStreak>=3&&renderer.getPixelRatio()>1){
+        renderer.setPixelRatio(1);
+        renderer.shadowMap.enabled=false;
+        if(sunLight)sunLight.castShadow=false;
+      }
+    } else {
+      lowFpsStreak=0;
+    }
+  }
+
+  let dt=Math.min(clock.getDelta(),.04);
+
+  if(state==='COUNTDOWN'){
+    countdown-=dt;
+    let ceilVal=Math.ceil(countdown);
+    if(ceilVal!==lastCountInt&&ceilVal>=1){
+      lastCountInt=ceilVal;
+      playTone(440,.14,'sine',.12);
+    }
+    $('countdown').textContent=countdown>0?ceilVal:'GO!';
+    if(countdown<=0){
+      playTone(880,.28,'triangle',.16);
+      $('countdown').style.display='none';
+      state='RACING';
+    }
+  }
+
+  if(state==='RACING'){
+    raceTime+=dt;
+    $('timer').textContent=timeFmt(raceTime);
+    updatePlayer(dt);
+    if(state==='RACING'){
+      updateAI(dt);
+      resolveCarCollisions();
+      updateAndResolveHazards(dt);
+      $('position').textContent=rank()+'/10';
+    }
+    if(messageTime>0){
+      messageTime-=dt;
+      if(messageTime<=0)$('message').style.display='none';
+    }
+  }
+
+  updateSparks(dt);
+  if(player)cameraUpdate(dt);
+  audioUpdate();
+  renderer.render(scene,camera);
+}
+
+function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+}
+
+build();
+setCar(0);
+updateLevelUI();
+})();
+</script>
+</body>
+</html>
