@@ -356,25 +356,39 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{'use strict';
+// SAFE, VERSIONED SAVE SYSTEM: keeps one complete profile and legacy-key compatibility.
+const SAVE_KEY='nitroRushCompleteSave_v2';
+function storageGet(key,fallback=null){
+  try{const v=localStorage.getItem(key);return v===null?fallback:v;}catch(e){return fallback;}
+}
+function storageSet(key,value){
+  try{localStorage.setItem(key,String(value));return true;}catch(e){return false;}
+}
+function storageJSON(key,fallback){
+  try{const raw=storageGet(key,null);if(raw===null)return fallback;const parsed=JSON.parse(raw);return parsed??fallback;}catch(e){return fallback;}
+}
+const savedProfile=storageJSON(SAVE_KEY,{});
 const $=id=>document.getElementById(id),clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp,PI=Math.PI,TWO=PI*2;
 let scene,camera,renderer,clock,player,ai=[],sunLight,hemiLight;
 let showcaseCar=null,showroomBase=null,showroomRing=null,showroomTime=0;
 let showroomRenderer=null,showroomScene=null,showroomCamera=null;
-let raceDifficulty='PRO';
-let state='MENU',prevState='RACING',carIndex=0,totalLaps=3,level=1;
-let maxUnlocked=Math.max(1,Number(localStorage.getItem('nitroMaxLevel')||1));
-let completed=JSON.parse(localStorage.getItem('nitroCompleted')||'[]');
-let bestTimes=JSON.parse(localStorage.getItem('nitroBestTimes')||'{}');
+let raceDifficulty=['ROOKIE','PRO','ELITE'].includes(savedProfile.raceDifficulty)?savedProfile.raceDifficulty:'PRO';
+let state='MENU',prevState='RACING',carIndex=Math.max(0,Math.min(7,Number(savedProfile.carIndex)||0)),totalLaps=Number(savedProfile.totalLaps)===5?5:3,level=1;
+let maxUnlocked=Math.max(1,Math.min(50,Number(savedProfile.maxUnlocked)||Number(storageGet('nitroMaxLevel',1))||1));
+let completed=Array.isArray(savedProfile.completed)?savedProfile.completed:storageJSON('nitroCompleted',[]);
+completed=Array.isArray(completed)?[...new Set(completed.map(Number).filter(n=>n>=1&&n<=50))]:[];
+let bestTimes=savedProfile.bestTimes&&typeof savedProfile.bestTimes==='object'?savedProfile.bestTimes:storageJSON('nitroBestTimes',{});
 
 // =========================================================================
 // COINS, PAID REPAIR & UNLIMITED ENGINE / TYRES UPGRADE PERSISTENCE
 // =========================================================================
-let coins=localStorage.getItem('nitroCoins')!==null?Number(localStorage.getItem('nitroCoins')):200;
-let carUpgrades=JSON.parse(localStorage.getItem('nitroCarUpgrades')||'{}');
+let coins=Number.isFinite(Number(savedProfile.coins))?Math.max(0,Number(savedProfile.coins)):(storageGet('nitroCoins',null)!==null?Number(storageGet('nitroCoins',200)):200);
+let carUpgrades=savedProfile.carUpgrades&&typeof savedProfile.carUpgrades==='object'?savedProfile.carUpgrades:storageJSON('nitroCarUpgrades',{});
 
 function saveEconomy(){
-  localStorage.setItem('nitroCoins',String(Math.max(0,Math.round(coins))));
-  localStorage.setItem('nitroCarUpgrades',JSON.stringify(carUpgrades));
+  storageSet('nitroCoins',String(Math.max(0,Math.round(coins))));
+  storageSet('nitroCarUpgrades',JSON.stringify(carUpgrades));
+  saveGameProgress();
 }
 
 function getCarState(idx){
@@ -422,9 +436,37 @@ function getTyresUpgradeCost(tyreLvl){
 
 let speed=0,nitro=100,raceTime=0,progress=0,lap=1,playerZ=0,lateral=0,latVel=0;
 let playerPitch=0,playerRoll=0,playerSpin=0,shakeTime=0,shakeIntensity=0,lastCrashSound=0;
-let countdown=3,lastCountInt=4,messageTime=0,finished=false,selectedLevel=1;
+let countdown=3,lastCountInt=4,messageTime=0,finished=false,selectedLevel=Math.max(1,Math.min(Math.max(1,maxUnlocked),Number(savedProfile.selectedLevel)||1));
 let held={left:false,right:false,accelerate:false,brake:false,nitro:false,drift:false},keys={};
 let driftCharge=0,driftActive=false;
+
+// Write the full profile in one operation and mirror older keys for compatibility.
+function saveGameProgress(){
+  const profile={
+    version:2, savedAt:Date.now(),
+    maxUnlocked:Math.max(1,Math.min(50,Number(maxUnlocked)||1)),
+    completed:Array.isArray(completed)?completed:[],
+    bestTimes:bestTimes||{},
+    coins:Math.max(0,Math.round(Number(coins)||0)),
+    carUpgrades:carUpgrades||{},
+    carIndex:Math.max(0,Math.min(7,Number(carIndex)||0)),
+    raceDifficulty:['ROOKIE','PRO','ELITE'].includes(raceDifficulty)?raceDifficulty:'PRO',
+    selectedLevel:Math.max(1,Math.min(Math.max(1,maxUnlocked),Number(selectedLevel)||1)),
+    totalLaps:Number(totalLaps)===5?5:3,
+    fpsMode:fpsMode||storageGet('nitroFpsMode','AUTO'),
+    soundOn:typeof soundOn==='boolean'?soundOn:storageGet('nitroSoundOn','true')!=='false',
+    musicOn:typeof musicOn==='boolean'?musicOn:storageGet('nitroMusicOn','true')!=='false',
+    trackIndex:Number.isFinite(Number(trackIndex))?Number(trackIndex):0
+  };
+  const ok=storageSet(SAVE_KEY,JSON.stringify(profile));
+  storageSet('nitroMaxLevel',profile.maxUnlocked);
+  storageSet('nitroCompleted',JSON.stringify(profile.completed));
+  storageSet('nitroBestTimes',JSON.stringify(profile.bestTimes));
+  storageSet('nitroCoins',profile.coins);
+  storageSet('nitroCarUpgrades',JSON.stringify(profile.carUpgrades));
+  storageSet('nitroFpsMode',profile.fpsMode);
+  return ok;
+}
 
 // =========================================================================
 // ADVANCED FEATURES STATE: Camera Modes, Near-Miss Combo, Slipstream & Theme
@@ -448,7 +490,7 @@ let sparks=[];
 // =========================================================================
 // HARDWARE PROCESSOR DETECTION & ADAPTIVE FTS / FPS ENGINE
 // =========================================================================
-let fpsMode=localStorage.getItem('nitroFpsMode')||'AUTO';
+let fpsMode=savedProfile.fpsMode||storageGet('nitroFpsMode','AUTO')||'AUTO';
 let deviceTier='MID';
 let targetFps=60;
 let fpsFrames=0,fpsTimer=0,measuredFps=60,lowFpsStreak=0;
@@ -1039,9 +1081,9 @@ let windGain=null,tireGain=null,turboOsc=null,turboGain=null;
 let masterGain=null,sfxBus=null,sfxLimiter=null,musicBus=null,musicFilter=null;
 let musicSource=null,noiseBufferShared=null,audioWatchdogId=null;
 let customAudioEl=null,customMediaNode=null,usingCustomSong=false,customSongName='';
-let soundOn=localStorage.getItem('nitroSoundOn')!=='false';
-let musicOn=localStorage.getItem('nitroMusicOn')!=='false';
-let trackIndex=Number(localStorage.getItem('nitroTrackIndex')||0)%4;
+let soundOn=typeof savedProfile.soundOn==='boolean'?savedProfile.soundOn:storageGet('nitroSoundOn','true')!=='false';
+let musicOn=typeof savedProfile.musicOn==='boolean'?savedProfile.musicOn:storageGet('nitroMusicOn','true')!=='false';
+let trackIndex=Number.isFinite(Number(savedProfile.trackIndex))?Number(savedProfile.trackIndex)%4:Number(storageGet('nitroTrackIndex',0)||0)%4;
 let currentGear=1;
 
 // 4 Smooth Melodic R&B / Night-Drive Tracks (Plus Auto-Detection for music1.mp3 .. music4.mp3)
@@ -1495,8 +1537,8 @@ function loadCustomAudioFile(file){
     usingCustomSong=true;
     musicOn=true;
     soundOn=true;
-    localStorage.setItem('nitroMusicOn','true');
-    localStorage.setItem('nitroSoundOn','true');
+    storageSet('nitroMusicOn','true');
+    storageSet('nitroSoundOn','true');
     syncSoundUI();
     startMusicPlayback();
     msg('📂 PLAYING: '+customSongName.slice(0,18));
@@ -1749,7 +1791,8 @@ function audioUpdate(){
 
 function toggleSound(){
   soundOn=!soundOn;
-  localStorage.setItem('nitroSoundOn',String(soundOn));
+  storageSet('nitroSoundOn',String(soundOn));
+  saveGameProgress();
   syncSoundUI();
   if(soundOn){
     initAudio();
@@ -1762,10 +1805,11 @@ function toggleSound(){
 
 function toggleMusic(){
   musicOn=!musicOn;
-  localStorage.setItem('nitroMusicOn',String(musicOn));
+  storageSet('nitroMusicOn',String(musicOn));
+  saveGameProgress();
   if(musicOn&&!soundOn){
     soundOn=true;
-    localStorage.setItem('nitroSoundOn','true');
+    storageSet('nitroSoundOn','true');
   }
   syncSoundUI();
   initAudio();
@@ -1777,14 +1821,15 @@ function toggleMusic(){
 function switchMusicTrack(){
   usingCustomSong=false;
   trackIndex=(trackIndex+1)%TRACKS.length;
-  localStorage.setItem('nitroTrackIndex',String(trackIndex));
+  storageSet('nitroTrackIndex',String(trackIndex));
+  saveGameProgress();
   if(!musicOn){
     musicOn=true;
-    localStorage.setItem('nitroMusicOn','true');
+    storageSet('nitroMusicOn','true');
   }
   if(!soundOn){
     soundOn=true;
-    localStorage.setItem('nitroSoundOn','true');
+    storageSet('nitroSoundOn','true');
   }
   syncSoundUI();
   initAudio();
@@ -1923,6 +1968,7 @@ function syncCoinsUI(){
 
 function setCar(i){
   carIndex=(i+cars.length)%cars.length;
+  saveGameProgress();
   const st=getEffectiveCarStats(carIndex);
   $('carName').textContent=st.base.name;
   $('carRealName').textContent=st.base.real+' · '+st.base.class;
@@ -2103,7 +2149,7 @@ function renderLevels(){
     b.textContent=isLocked?'🔒 '+i:(i+(isDone?' ✓':''));
     b.disabled=isLocked;
     if(!isLocked){
-      b.onclick=()=>{selectedLevel=i;updateLevelUI()};
+      b.onclick=()=>{selectedLevel=i;saveGameProgress();updateLevelUI()};
     }
     grid.appendChild(b);
   }
@@ -2121,8 +2167,8 @@ function updateLevelUI(){
   $('startBtn').textContent=(isReplay?'REPLAY LEVEL ':'START LEVEL ')+selectedLevel+' ▶';
 }
 
-$('laps3').onclick=()=>{totalLaps=3;$('laps3').classList.add('selected');$('laps5').classList.remove('selected')};
-$('laps5').onclick=()=>{totalLaps=5;$('laps5').classList.add('selected');$('laps3').classList.remove('selected')};
+$('laps3').onclick=()=>{totalLaps=3;$('laps3').classList.add('selected');$('laps5').classList.remove('selected');saveGameProgress()};
+$('laps5').onclick=()=>{totalLaps=5;$('laps5').classList.add('selected');$('laps3').classList.remove('selected');saveGameProgress()};
 
 // =========================================================================
 // INCREASED PER-LEVEL DIFFICULTY CURVE (Levels 1 to 50)
@@ -2296,7 +2342,7 @@ function finish(){
   const newRecord=!oldBest||raceTime<oldBest;
   if(newRecord){
     bestTimes[level]=raceTime;
-    localStorage.setItem('nitroBestTimes',JSON.stringify(bestTimes));
+    storageSet('nitroBestTimes',JSON.stringify(bestTimes));
   }
   state='FINISHED';
   let winCoins=0;
@@ -2306,8 +2352,8 @@ function finish(){
     coins+=winCoins;
     if(!completed.includes(level))completed.push(level);
     maxUnlocked=Math.max(maxUnlocked,Math.min(50,level+1));
-    localStorage.setItem('nitroCompleted',JSON.stringify(completed));
-    localStorage.setItem('nitroMaxLevel',String(maxUnlocked));
+    storageSet('nitroCompleted',JSON.stringify(completed));
+    storageSet('nitroMaxLevel',String(maxUnlocked));
   }
   saveEconomy();
   syncCoinsUI();
@@ -2444,10 +2490,10 @@ function bind(){
   $('garagePrevCar').onclick=()=>setCar(carIndex-1);
   $('garageNextCar').onclick=()=>setCar(carIndex+1);
 
-  $('fpsAuto').onclick=()=>{fpsMode='AUTO';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
-  $('fps30').onclick=()=>{fpsMode='30';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
-  $('fps60').onclick=()=>{fpsMode='60';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
-  $('fps120').onclick=()=>{fpsMode='120';localStorage.setItem('nitroFpsMode',fpsMode);applyFpsSettings()};
+  $('fpsAuto').onclick=()=>{fpsMode='AUTO';storageSet('nitroFpsMode',fpsMode);saveGameProgress();applyFpsSettings()};
+  $('fps30').onclick=()=>{fpsMode='30';storageSet('nitroFpsMode',fpsMode);saveGameProgress();applyFpsSettings()};
+  $('fps60').onclick=()=>{fpsMode='60';storageSet('nitroFpsMode',fpsMode);saveGameProgress();applyFpsSettings()};
+  $('fps120').onclick=()=>{fpsMode='120';storageSet('nitroFpsMode',fpsMode);saveGameProgress();applyFpsSettings()};
   $('pauseBtn').onclick=pause;
   $('resumeBtn').onclick=()=>{state=prevState;$('pauseOverlay').style.display='none'};
   $('restartBtn').onclick=startRace;
@@ -2930,10 +2976,20 @@ function resize(){
   resizeShowroom();
 }
 
+// Save immediately when the app is backgrounded or closed, and at regular safe checkpoints.
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGameProgress();});
+window.addEventListener('pagehide',saveGameProgress);
+window.addEventListener('beforeunload',saveGameProgress);
+window.addEventListener('blur',saveGameProgress);
+
 build();
-setCar(0);
-setDifficulty('PRO');
+setCar(carIndex);
+setDifficulty(raceDifficulty);
+$('laps'+totalLaps).classList.add('selected');
+$('laps'+(totalLaps===3?5:3)).classList.remove('selected');
+if(soundOn!==true||musicOn!==true){syncSoundUI();}
 updateLevelUI();
+saveGameProgress();
 })();
 </script>
 </body>
