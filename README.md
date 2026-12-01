@@ -384,7 +384,8 @@ function getCarState(idx){
   const s=carUpgrades[idx];
   s.engine=Math.max(1,Math.floor(Number(s.engine)||1));
   s.tyres=Math.max(1,Math.floor(Number(s.tyres)||1));
-  s.condition=clamp(Number(s.condition)!==undefined?Number(s.condition):100,25,100);
+  const savedCondition=Number(s.condition);
+  s.condition=clamp(Number.isFinite(savedCondition)?savedCondition:100,25,100);
   return s;
 }
 
@@ -2009,27 +2010,53 @@ function openGarage(){
   renderGarage();
 }
 
-$('repairCarBtn').onclick=()=>{
+let repairTouchHandledAt=0;
+function repairSelectedCar(event){
+  const now=Date.now();
+  if(event && event.type==='click' && now-repairTouchHandledAt<700)return;
+  if(event && event.type==='pointerup' && event.pointerType==='touch')repairTouchHandledAt=now;
+  if(event){event.preventDefault();event.stopPropagation();}
   const up=getCarState(carIndex);
-  const cond=Math.round(up.condition);
+  const currentHealth=Number(up.condition);
+  const cond=Number.isFinite(currentHealth)?Math.round(currentHealth):100;
   if(cond>=100){
+    renderGarage();
     showGarageToast('Car is already at 100% health!','#8affbe');
     return;
   }
   const cost=getRepairCost(cond);
-  if(coins<cost){
-    playTone(180,.18,'sawtooth',.12);
-    showGarageToast('❌ Not enough Coins! Need 🪙 '+cost+' Coins (Win levels or score Near-Misses).','#ff8495');
+  if(!Number.isFinite(cost)||cost<=0){
+    showGarageToast('Repair cost could not be calculated. Please reopen the garage.','#ff8495');
+    renderGarage();
     return;
   }
-  coins-=cost;
+  if(coins<cost){
+    playTone(180,.18,'sawtooth',.12);
+    showGarageToast('❌ Not enough Coins! Need 🪙 '+cost+' Coins.','#ff8495');
+    renderGarage();
+    return;
+  }
+  // Commit the repair transaction first, then redraw every garage indicator.
+  coins=Math.max(0,coins-cost);
   up.condition=100;
   saveEconomy();
+  updateCondHud();
+  renderGarage();
+  if(typeof setCar==='function'){
+    $('carUpgradeSummary').textContent='⚙️ ENGINE LV.'+up.engine+' · 🛞 TYRES LV.'+up.tyres+' · 🛡️ 100% HEALTH';
+  }
   playTone(620,.12,'triangle',.14,0);
   playTone(880,.18,'triangle',.14,.1);
-  setCar(carIndex);
-  showGarageToast('✅ Car Repaired to 100% (-🪙 '+cost+' Coins)!','#43dc85');
-};
+  showGarageToast('✅ CAR REPAIRED TO 100% · -🪙 '+cost,'#43dc85');
+}
+// Bind both normal click and mobile pointer activation; the guard prevents double charging.
+$('repairCarBtn').addEventListener('click',repairSelectedCar);
+$('repairCarBtn').addEventListener('pointerup',event=>{
+  if(event.pointerType==='touch'){
+    event.preventDefault();
+    repairSelectedCar(event);
+  }
+});
 
 $('upgradeEngineBtn').onclick=()=>{
   const up=getCarState(carIndex);
