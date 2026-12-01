@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>NITRO RUSH 3D — 10-Car Grand Highway Championship</title>
+<title>NITRO RUSH 3D — Apex Highway Edition</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body,#game{width:100%;height:100%;overflow:hidden}
@@ -41,6 +41,10 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 .control small{display:block;font-size:9px;color:#9deaff;margin-top:2px}
 #nitroBtn{height:82px;width:80px;border-color:#ffb52e;color:#ffd46c;background:linear-gradient(145deg,#472c08dd,#1a0e03ee)}
 #brakeBtn{border-color:#ff526a;color:#ff8495}
+#driftBtn{border-color:#a78bfa;color:#d8c7ff;background:linear-gradient(145deg,#302052dd,#110b20ee);width:62px}
+#driftBtn.active{background:linear-gradient(145deg,#6d35c8,#261044);box-shadow:0 0 18px #a78bfa88;color:#fff}
+#driftTrack{height:6px;width:126px;background:#142536;border:1px solid #7056a8;border-radius:10px;overflow:hidden;margin-top:5px;margin-left:auto}
+#driftFill{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#d8b4fe,#fff)}
 #speedPanel{display:none;position:absolute;right:16px;bottom:112px;text-align:right;text-shadow:0 2px 10px #000;pointer-events:none;z-index:4}
 #speedPanel strong{font-size:38px;color:#00e5ff;letter-spacing:-1px}
 #speedPanel span{display:block;font-size:10px;letter-spacing:2px;color:#d2f2ff}
@@ -64,6 +68,26 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 .option{padding:11px 5px;font-size:11px}
 .selected{background:#00c9e733;border-color:#00eaff;color:#75f3ff;box-shadow:0 0 14px #00dfff44}
 #carColor{height:24px;width:76px;border-radius:9px;margin:auto;border:2px solid #fff}
+/* APEX SHOWROOM: transparent hero window lets the live 3D car appear behind the menu */
+#overlay{background:linear-gradient(180deg,rgba(2,8,20,.30),rgba(2,8,20,.78) 52%,rgba(2,8,20,.96));}
+#menuPanel{width:min(96vw,590px);background:linear-gradient(145deg,rgba(5,18,34,.48),rgba(4,12,25,.70));border-color:#55dfffaa;backdrop-filter:blur(8px);}
+.showroomHero{position:relative;min-height:218px;margin:-4px -4px 10px;border:1px solid #55dfff66;border-radius:17px;overflow:hidden;background:linear-gradient(120deg,rgba(0,229,255,.10),rgba(3,12,26,.10) 55%,rgba(255,181,46,.10));box-shadow:inset 0 0 35px #00dfff18;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:12px;text-align:left;pointer-events:none}
+.showroomHero:before{content:'LIVE 3D SUPERCAR SHOWROOM';position:absolute;top:10px;left:12px;font-size:8px;letter-spacing:2px;font-weight:1000;color:#9deaff;text-shadow:0 2px 8px #001}
+#showroomCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none}
+.showroomHero:before{z-index:3}
+#carName,#carRealName,#carStats{position:relative;z-index:3}
+#carName{font-size:clamp(22px,6vw,30px);letter-spacing:1px;text-shadow:0 3px 12px #000;margin:0;color:#fff}
+#carRealName{font-size:10px;font-weight:900;letter-spacing:1.4px;color:#ffe477;margin-top:2px;text-shadow:0 2px 8px #000}
+#carStats{font-size:10px;color:#c7f5ff;margin:4px 0 0;text-shadow:0 2px 8px #000}
+.carStatBars{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0 4px}
+.carStatBox{background:#061426cc;border:1px solid #55dfff44;border-radius:10px;padding:7px 6px;text-align:left}
+.carStatBox b{display:block;font-size:12px;color:#fff}
+.carStatBox span{display:block;font-size:8px;letter-spacing:1px;color:#9deaff;margin-bottom:4px}
+.carStatBar{height:4px;border-radius:5px;background:#173047;overflow:hidden;margin-top:5px}.carStatBar i{display:block;height:100%;background:linear-gradient(90deg,#00c9e8,#ffe477);border-radius:5px}
+#carColor{display:none}
+#carUpgradeSummary{font-size:9px}
+@media(max-width:440px){.showroomHero{min-height:190px}.carStatBox{padding:6px 4px}.carStatBox b{font-size:11px}}
+
 #carName{font-size:19px;color:#ffe477;font-weight:1000;margin:5px 0 2px}
 #carStats{font-size:11px;color:#9deaff;margin-bottom:4px}
 #carUpgradeSummary{font-size:10px;color:#8affbe;font-weight:900;letter-spacing:.5px;margin-bottom:6px}
@@ -117,9 +141,10 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
   .telePill{padding:4px 7px}
   #ftsVal,#condHudVal{font-size:11px}
   #gapHudVal{font-size:10px}
-  .group{gap:5px}
-  .control{width:55px;height:64px;font-size:20px}
-  #nitroBtn{width:60px;height:72px}
+  .group{gap:4px}
+  .control{width:52px;height:62px;font-size:19px}
+  #nitroBtn{width:56px;height:72px}
+  #driftBtn{width:48px;height:64px;font-size:18px}
   #raceBottom{padding:0 6px}
   .panel{padding:12px}
 }
@@ -160,6 +185,8 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
   <span>KM/H</span>
   <div id="nitroTrack"><div id="nitroFill"></div></div>
   <span>NITRO BOOST</span>
+  <div id="driftTrack"><div id="driftFill"></div></div>
+  <span>DRIFT CHARGE</span>
 </div>
 <div id="raceBottom">
   <div class="group">
@@ -169,6 +196,7 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
   <div class="group">
     <button class="control" id="accelerateBtn">▲<small>GO</small></button>
     <button class="control" id="brakeBtn">▼<small>BRAKE</small></button>
+    <button class="control" id="driftBtn">↗<small>DRIFT</small></button>
     <button class="control" id="nitroBtn">⚡<small>NITRO</small></button>
   </div>
 </div>
@@ -277,18 +305,32 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
     </div>
   </div>
   <div class="logo">NITRO RUSH</div>
-  <div class="subtitle">8-LANE GRAND HIGHWAY · 10 CARS</div>
+  <div class="subtitle">APEX HIGHWAY EDITION · 10-CAR GRID</div>
   <div class="panel" id="menuPanel">
-    <h2>CHOOSE YOUR SUPERCAR (8 CARS)</h2>
-    <div id="carColor"></div>
-    <div id="carName">VIPER GT</div>
-    <div id="carStats">TOP SPEED 286 KM/H · AGILE HANDLING</div>
+    <div class="showroomHero">
+      <canvas id="showroomCanvas" aria-label="Rotating 3D car preview"></canvas>
+      <div id="carName">VIPER GT</div>
+      <div id="carRealName">DODGE VIPER-INSPIRED · STREET SUPERCAR</div>
+      <div id="carStats">TOP SPEED 286 KM/H · AGILE HANDLING</div>
+    </div>
+    <h2>SELECT YOUR CAR · 01 / 08</h2>
+    <div class="carStatBars">
+      <div class="carStatBox"><span>TOP SPEED</span><b id="carSpeedValue">286 KM/H</b><div class="carStatBar"><i id="carSpeedBar" style="width:76%"></i></div></div>
+      <div class="carStatBox"><span>ACCELERATION</span><b id="carAccelValue">168</b><div class="carStatBar"><i id="carAccelBar" style="width:70%"></i></div></div>
+      <div class="carStatBox"><span>HANDLING</span><b id="carHandlingValue">2.15</b><div class="carStatBar"><i id="carHandlingBar" style="width:72%"></i></div></div>
+    </div>
     <div id="carUpgradeSummary">⚙️ ENGINE LV.1 · 🛞 TYRES LV.1 · 🛡️ 100%</div>
     <div class="options">
       <button class="option" id="carPrev">◀ PREVIOUS</button>
       <button class="option" id="carNext">NEXT ▶</button>
     </div>
     <button class="garageQuickBtn" id="panelGarageBtn">🔧 OPEN REPAIR &amp; UPGRADE GARAGE (UNLIMITED UPGRADES)</button>
+    <h2>RACE DIFFICULTY</h2>
+    <div class="options" style="margin-top:5px">
+      <button class="option" id="diffRookie">ROOKIE</button>
+      <button class="option selected" id="diffPro">PRO</button>
+      <button class="option" id="diffElite" style="grid-column:1 / -1">ELITE</button>
+    </div>
     <h2>SELECT LEVEL (REPLAY ANY WON LEVEL)</h2>
     <div id="difficultyBadge">LEVEL 1 · HARD STAGE 1</div>
     <div id="levelGrid"></div>
@@ -298,7 +340,7 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
       <button class="option" id="laps5">5 LAPS</button>
     </div>
     <button class="mainBtn" id="startBtn">START LEVEL 1 ▶</button>
-    <div class="note">Open 8-Lane Highway! Draft behind rivals, score 🔥 Near-Miss Combos &amp; switch 🎥 Camera Views!</div>
+    <div class="note">INDIVIDUAL 3D CAR SHAPES · 8 SELECTABLE SUPERCARS · 9 AI RIVALS<br>Choose ROOKIE / PRO / ELITE · Drift · Nitro · Personal best records<br>Keyboard: WASD / Arrows · X Drift · Space Nitro · C Camera</div>
   </div>
   <div class="panel" id="results">
     <h2 id="resultHeading">RACE COMPLETE</h2>
@@ -316,9 +358,13 @@ button:active{transform:scale(.95);background:#00c9e8;color:#00131b}
 (()=>{'use strict';
 const $=id=>document.getElementById(id),clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp,PI=Math.PI,TWO=PI*2;
 let scene,camera,renderer,clock,player,ai=[],sunLight,hemiLight;
+let showcaseCar=null,showroomBase=null,showroomRing=null,showroomTime=0;
+let showroomRenderer=null,showroomScene=null,showroomCamera=null;
+let raceDifficulty='PRO';
 let state='MENU',prevState='RACING',carIndex=0,totalLaps=3,level=1;
 let maxUnlocked=Math.max(1,Number(localStorage.getItem('nitroMaxLevel')||1));
 let completed=JSON.parse(localStorage.getItem('nitroCompleted')||'[]');
+let bestTimes=JSON.parse(localStorage.getItem('nitroBestTimes')||'{}');
 
 // =========================================================================
 // COINS, PAID REPAIR & UNLIMITED ENGINE / TYRES UPGRADE PERSISTENCE
@@ -376,7 +422,8 @@ function getTyresUpgradeCost(tyreLvl){
 let speed=0,nitro=100,raceTime=0,progress=0,lap=1,playerZ=0,lateral=0,latVel=0;
 let playerPitch=0,playerRoll=0,playerSpin=0,shakeTime=0,shakeIntensity=0,lastCrashSound=0;
 let countdown=3,lastCountInt=4,messageTime=0,finished=false,selectedLevel=1;
-let held={left:false,right:false,accelerate:false,brake:false,nitro:false},keys={};
+let held={left:false,right:false,accelerate:false,brake:false,nitro:false,drift:false},keys={};
+let driftCharge=0,driftActive=false;
 
 // =========================================================================
 // ADVANCED FEATURES STATE: Camera Modes, Near-Miss Combo, Slipstream & Theme
@@ -486,14 +533,14 @@ function applyFpsSettings(){
 
 // 8 Selectable Supercars for Player
 const cars=[
-  {name:'VIPER GT',color:0xe92748,max:286,acc:168,handling:2.15,trait:'AGILE HANDLING'},
-  {name:'PHANTOM X',color:0x11b8f0,max:302,acc:164,handling:2.05,trait:'AERO BALANCE'},
-  {name:'APEX RS',color:0xffb52e,max:318,acc:170,handling:2.0,trait:'HIGH VELOCITY'},
-  {name:'NIGHTFALL',color:0x9b5cff,max:310,acc:184,handling:2.22,trait:'RAPID LAUNCH'},
-  {name:'VOLT R',color:0x43dc85,max:328,acc:176,handling:2.1,trait:'ELECTRIC TORQUE'},
-  {name:'TITAN V12',color:0xff5e2b,max:336,acc:172,handling:2.0,trait:'HEAVY BRAWLER'},
-  {name:'SHADOW GTR',color:0x243447,max:342,acc:185,handling:2.18,trait:'TWIN TURBO'},
-  {name:'HYPERION Z',color:0xf8fafc,max:352,acc:192,handling:2.25,trait:'ULTIMATE PROTOTYPE'}
+  {name:'VIPER GT',real:'DODGE VIPER-INSPIRED',class:'AMERICAN STREET SUPERCAR',color:0xe92748,max:286,acc:168,handling:2.15,trait:'AGILE HANDLING'},
+  {name:'PHANTOM X',real:'MCLAREN 720S-INSPIRED',class:'BRITISH MID-ENGINE SUPERCAR',color:0x11b8f0,max:302,acc:164,handling:2.05,trait:'AERO BALANCE'},
+  {name:'APEX RS',real:'FERRARI 488-INSPIRED',class:'ITALIAN V8 SUPERCAR',color:0xffb52e,max:318,acc:170,handling:2.0,trait:'HIGH VELOCITY'},
+  {name:'NIGHTFALL',real:'LAMBORGHINI HURACÁN-INSPIRED',class:'ITALIAN AWD SUPERCAR',color:0x9b5cff,max:310,acc:184,handling:2.22,trait:'RAPID LAUNCH'},
+  {name:'VOLT R',real:'PORSCHE TAYCAN-INSPIRED',class:'ELECTRIC PERFORMANCE CAR',color:0x43dc85,max:328,acc:176,handling:2.1,trait:'ELECTRIC TORQUE'},
+  {name:'TITAN V12',real:'DODGE CHALLENGER-INSPIRED',class:'MUSCLE COUPÉ',color:0xff5e2b,max:336,acc:172,handling:2.0,trait:'HEAVY BRAWLER'},
+  {name:'SHADOW GTR',real:'NISSAN GT-R-INSPIRED',class:'JAPANESE TWIN-TURBO COUPÉ',color:0x243447,max:342,acc:185,handling:2.18,trait:'TWIN TURBO'},
+  {name:'HYPERION Z',real:'BUGATTI CHIRON-INSPIRED',class:'FRENCH HYPERCAR',color:0xf8fafc,max:352,acc:192,handling:2.25,trait:'ULTIMATE PROTOTYPE'}
 ];
 
 // 9 Distinct AI Rival Colors (Total 10 Cars in every race!)
@@ -650,69 +697,103 @@ function makeCheckeredTexture(){
   return tex;
 }
 
-function makeCar(color,isPlayer=false){
-  const g=new THREE.Group();
-  const paint=new THREE.MeshPhysicalMaterial({color,metalness:.75,roughness:.18,clearcoat:1,clearcoatRoughness:.1});
-  const carbon=mat(0x121820,.35,.6);
-  const rubber=mat(0x090b0e,.92,.05);
-  const chrome=mat(0xd4e2ec,.18,.92);
-  const glass=new THREE.MeshPhysicalMaterial({color:0x0c2233,metalness:.3,roughness:.08,clearcoat:1});
-  function b(w,h,d,m,x,y,z){let o=mesh(g,new THREE.BoxGeometry(w,h,d),m,x,y,z);o.castShadow=true;return o}
-
-  b(2.08,.48,4.55,paint,0,.64,0);
-  b(1.98,.20,4.65,carbon,0,.40,0);
-  b(1.88,.24,1.55,paint,0,.84,-1.25);
-  b(1.62,.54,1.72,glass,0,1.28,.12);
-  b(1.46,.12,1.42,paint,0,1.60,.15);
-  b(1.54,.46,.1,glass,0,1.30,-.74).rotation.x=-.28;
-  b(1.54,.46,.1,glass,0,1.28,.96).rotation.x=.28;
-
-  for(let s of [-1,1]){
-    b(.14,.34,1.15,carbon,s*1.04,.66,.25);
-    b(.08,.28,.55,mat(0x00d9ff,.3,.5),s*1.08,.66,.25);
+// Each car uses its own proportions and aero package: custom silhouette, cabin,
+// bonnet, arches, splitter, vents and rear treatment (not just a paint swap).
+const CAR_SHAPES=[
+ {bodyW:2.08,bodyH:.46,bodyL:4.55,hoodL:1.62,hoodH:.25,cabinW:1.56,cabinL:1.62,cabinH:.55,cabinZ:.12,roofW:1.35,roofL:1.05,roofH:.12,front:'V',rear:'wide',spoiler:1,vents:2},
+ {bodyW:2.02,bodyH:.40,bodyL:4.48,hoodL:1.38,hoodH:.19,cabinW:1.58,cabinL:1.48,cabinH:.48,cabinZ:.10,roofW:1.38,roofL:.92,roofH:.10,front:'low',rear:'taper',spoiler:0,vents:3},
+ {bodyW:2.06,bodyH:.44,bodyL:4.62,hoodL:1.72,hoodH:.24,cabinW:1.55,cabinL:1.58,cabinH:.52,cabinZ:.12,roofW:1.34,roofL:1.02,roofH:.12,front:'wide',rear:'diffuser',spoiler:1,vents:2},
+ {bodyW:2.10,bodyH:.42,bodyL:4.58,hoodL:1.48,hoodH:.20,cabinW:1.52,cabinL:1.50,cabinH:.49,cabinZ:.10,roofW:1.30,roofL:.94,roofH:.10,front:'sharp',rear:'wing',spoiler:2,vents:3},
+ {bodyW:2.04,bodyH:.50,bodyL:4.72,hoodL:1.42,hoodH:.23,cabinW:1.66,cabinL:1.78,cabinH:.56,cabinZ:.05,roofW:1.48,roofL:1.36,roofH:.12,front:'smooth',rear:'clean',spoiler:0,vents:1},
+ {bodyW:2.18,bodyH:.53,bodyL:4.72,hoodL:1.88,hoodH:.31,cabinW:1.72,cabinL:1.42,cabinH:.51,cabinZ:.22,roofW:1.50,roofL:.94,roofH:.13,front:'muscle',rear:'wide',spoiler:1,vents:2},
+ {bodyW:2.12,bodyH:.49,bodyL:4.66,hoodL:1.68,hoodH:.27,cabinW:1.68,cabinL:1.58,cabinH:.53,cabinZ:.12,roofW:1.45,roofL:1.05,roofH:.12,front:'gtr',rear:'quad',spoiler:2,vents:3},
+ {bodyW:2.22,bodyH:.48,bodyL:4.82,hoodL:1.55,hoodH:.24,cabinW:1.70,cabinL:1.62,cabinH:.54,cabinZ:.08,roofW:1.48,roofL:1.10,roofH:.13,front:'hyper',rear:'diffuser',spoiler:0,vents:4}
+];
+function makeCar(color,isPlayer=false,modelIndex=0){
+  const g=new THREE.Group(),p=CAR_SHAPES[modelIndex%CAR_SHAPES.length];
+  const paint=new THREE.MeshPhysicalMaterial({color,metalness:.72,roughness:.2,clearcoat:1,clearcoatRoughness:.09});
+  const carbon=mat(0x101820,.34,.65),rubber=mat(0x080a0d,.9,.04),chrome=mat(0xcbd8e3,.2,.9);
+  const glass=new THREE.MeshPhysicalMaterial({color:0x071a29,metalness:.32,roughness:.1,clearcoat:1,clearcoatRoughness:.04});
+  const darkGlass=new THREE.MeshStandardMaterial({color:0x06111b,metalness:.45,roughness:.18});
+  const headMat=new THREE.MeshStandardMaterial({color:0xeafaff,emissive:0x9cecff,emissiveIntensity:2.2});
+  const tailMat=new THREE.MeshStandardMaterial({color:0xff1736,emissive:0xff1230,emissiveIntensity:1.7});
+  function b(w,h,d,m,x,y,z,rx=0,ry=0,rz=0){let o=mesh(g,new THREE.BoxGeometry(w,h,d),m,x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;return o}
+  // Low wide chassis and separate sculpted hood/deck make the profile less boxy.
+  b(p.bodyW,p.bodyH,p.bodyL,paint,0,.62,0);
+  b(p.bodyW*.94,.15,p.bodyL*.96,carbon,0,.39,0);
+  b(p.bodyW*.91,p.hoodH,p.hoodL,paint,0,.78,-1.48);
+  b(p.bodyW*.87,.18,1.12,paint,0,.77,1.58);
+  // Distinct roof/cabin proportions per vehicle.
+  b(p.cabinW,p.cabinH,p.cabinL,glass,0,1.13,p.cabinZ);
+  b(p.roofW,p.roofH,p.roofL,paint,0,1.43,p.cabinZ+.03);
+  b(p.cabinW*.91,.075,.12,paint,0,1.18,p.cabinZ-p.cabinL*.49);
+  b(p.cabinW*.91,.075,.12,paint,0,1.18,p.cabinZ+p.cabinL*.49);
+  // Slanted front/rear windscreens and side windows.
+  b(p.cabinW*.94,.40,.09,glass,0,1.15,p.cabinZ-p.cabinL*.48,-.48);
+  b(p.cabinW*.94,.38,.09,glass,0,1.14,p.cabinZ+p.cabinL*.48,.48);
+  for(const side of [-1,1]){
+    b(.075,.34,p.cabinL*.70,glass,side*(p.cabinW*.5+.012),1.17,p.cabinZ);
+    b(.28,.12,.38,carbon,side*(p.bodyW*.51),1.02,-.48,0,0,side*.12);
+    b(.20,.12,.25,paint,side*(p.bodyW*.56),1.04,-.48);
+    // Side skirts and flared wheel arches.
+    b(.13,.19,2.25,carbon,side*(p.bodyW*.50),.48,.05);
+    b(.16,.12,1.06,paint,side*(p.bodyW*.51),.76,-1.42);
+    b(.16,.12,1.06,paint,side*(p.bodyW*.51),.76,1.42);
+    // Model-specific side intake blades.
+    for(let k=0;k<Math.min(3,p.vents);k++) b(.035,.18,.34,darkGlass,side*(p.bodyW*.515),.72,-.15+k*.23,0,0,side*.18);
   }
-
-  // Headlight Beams & Under-Car Neon Glow (Active in Sunset & Midnight Neon Modes)
-  const beams=[];
-  const beamMat=new THREE.MeshBasicMaterial({color:0xdff8ff,transparent:true,opacity:.22,depthWrite:false});
-  const tailLights=[];
-  for(let x of [-.72,.72]){
-    b(.50,.11,.1,new THREE.MeshStandardMaterial({color:0xe8fcff,emissive:0xb8f4ff,emissiveIntensity:1.7}),x,.72,-2.28);
-    const tl=b(.56,.12,.1,new THREE.MeshStandardMaterial({color:0xff2238,emissive:0xff1830,emissiveIntensity:1.2}),x,.74,2.28);
-    tailLights.push(tl);
-    if(isPlayer){
-      const beam=mesh(g,new THREE.PlaneGeometry(1.6,13.5),beamMat,x,.07,-9.1);
-      beam.rotation.x=-PI/2;
-      beam.visible=false;
-      beams.push(beam);
-    }
+  // Nose treatment: splitters, central grille and model-specific intake width.
+  const grilleW=p.front==='muscle'?1.42:p.front==='hyper'?1.22:1.08;
+  b(grilleW,.22,.10,carbon,0,.57,-2.28);
+  b(p.bodyW*1.08,.075,.48,carbon,0,.38,-2.30);
+  if(p.front==='V'||p.front==='sharp'||p.front==='hyper'){
+    b(.10,.22,.32,carbon,-.48,.55,-2.25,0,0,-.24);b(.10,.22,.32,carbon,.48,.55,-2.25,0,0,.24);
   }
-  const underNeonMat=new THREE.MeshBasicMaterial({color:isPlayer?0x00e5ff:color,transparent:true,opacity:.34,depthWrite:false});
-  const underNeon=mesh(g,new THREE.PlaneGeometry(2.35,4.7),underNeonMat,0,.04,0);
-  underNeon.rotation.x=-PI/2;
-  underNeon.visible=false;
-
-  b(2.14,.09,.36,carbon,0,1.28,2.05);
-  for(let x of [-.68,.68])b(.08,.36,.24,carbon,x,1.08,2.02);
-  b(1.45,.22,.14,carbon,0,.46,2.28);
-
-  const flames=[];
-  const flameMat=new THREE.MeshBasicMaterial({color:isPlayer?0x00eeff:0xff9d2e,transparent:true,opacity:.92});
-  for(let x of [-.42,.42]){
-    const fl=mesh(g,new THREE.ConeGeometry(.14,.95,10),flameMat,x,.52,2.75);
-    fl.rotation.x=PI/2;fl.visible=false;
-    flames.push(fl);
+  if(p.front==='muscle'){
+    b(.52,.18,.72,carbon,0,.91,-1.45);
+    for(let x of [-.25,-.08,.08,.25])b(.035,.025,.58,chrome,x,1.015,-1.45);
   }
-
-  let wheels=[];
-  for(let x of [-1.06,1.06]){
-    for(let z of [-1.42,1.42]){
-      let w=new THREE.Group();w.position.set(x,.41,z);
-      let tire=mesh(w,new THREE.CylinderGeometry(.41,.41,.30,20),rubber);tire.rotation.z=PI/2;
-      let rim=mesh(w,new THREE.CylinderGeometry(.26,.26,.315,14),chrome);rim.rotation.z=PI/2;
-      let hub=mesh(w,new THREE.CylinderGeometry(.09,.09,.33,10),mat(color,.3,.7));hub.rotation.z=PI/2;
-      g.add(w);wheels.push(w);
-    }
+  if(p.front==='gtr') for(let x of [-.48,.48])b(.25,.18,.24,carbon,x,.60,-2.22);
+  // Hood vents, twin ridges and details.
+  for(let x of [-.52,.52]){
+    b(.055,.025,p.vents>2?.72:.48,carbon,x,.91,-1.48);
+    b(.035,.045,1.0,paint,x*1.42,.88,-1.35);
+  }
+  // Rear diffuser, exhausts and distinct spoiler package.
+  b(p.bodyW*.96,.15,.42,carbon,0,.40,2.22);
+  b(p.bodyW*.88,.10,.12,tailMat,0,.77,2.29);
+  for(let x of [-.68,.68]){
+    b(.24,.09,.12,chrome,x,.48,2.30);
+    b(.22,.16,.16,carbon,x,.45,2.34);
+  }
+  if(p.spoiler){
+    const wingW=p.spoiler===2?2.35:1.92;
+    b(.12,.38,.13,carbon,-.68,1.12,1.92);
+    b(.12,.38,.13,carbon,.68,1.12,1.92);
+    b(wingW,.10,.42,paint,0,1.34,1.98);
+    b(wingW*1.02,.055,.14,carbon,0,1.29,2.12);
+  }
+  if(p.rear==='quad') for(let x of [-.78,-.52,.52,.78])b(.12,.12,.16,chrome,x,.48,2.38);
+  // Headlights and signature side/rear light bars.
+  const beams=[],tailLights=[];
+  for(let x of [-.73,.73]){
+    b(p.front==='low'?.62:.46,.10,.10,headMat,x,.73,-2.30);
+    const tl=b(.52,.11,.10,tailMat,x,.77,2.30);tailLights.push(tl);
+    if(isPlayer){const beam=mesh(g,new THREE.PlaneGeometry(1.6,13.5),new THREE.MeshBasicMaterial({color:0xdff8ff,transparent:true,opacity:.2,depthWrite:false}),x,.07,-9.1);beam.rotation.x=-PI/2;beam.visible=false;beams.push(beam);}
+  }
+  const underNeon=mesh(g,new THREE.PlaneGeometry(2.35,4.7),new THREE.MeshBasicMaterial({color:isPlayer?0x00e5ff:color,transparent:true,opacity:.28,depthWrite:false}),0,.04,0);
+  underNeon.rotation.x=-PI/2;underNeon.visible=false;
+  const flames=[],flameMat=new THREE.MeshBasicMaterial({color:isPlayer?0x00eeff:0xff9d2e,transparent:true,opacity:.92});
+  for(let x of [-.42,.42]){const fl=mesh(g,new THREE.ConeGeometry(.14,.95,10),flameMat,x,.52,2.75);fl.rotation.x=PI/2;fl.visible=false;flames.push(fl);}
+  const wheels=[];
+  for(let x of [-1.06,1.06])for(let z of [-1.42,1.42]){
+    const w=new THREE.Group();w.position.set(x,.41,z);
+    const tire=mesh(w,new THREE.CylinderGeometry(.41,.41,.30,24),rubber);tire.rotation.z=PI/2;
+    const rim=mesh(w,new THREE.CylinderGeometry(.27,.27,.315,16),chrome);rim.rotation.z=PI/2;
+    const hub=mesh(w,new THREE.CylinderGeometry(.10,.10,.33,12),mat(color,.3,.7));hub.rotation.z=PI/2;
+    // Five-spoke style alloy detail.
+    for(let a=0;a<5;a++){const spoke=mesh(w,new THREE.BoxGeometry(.045,.23,.035),chrome,0,0,0);spoke.rotation.x=a*Math.PI/5;spoke.rotation.z=Math.PI/2;}
+    g.add(w);wheels.push(w);
   }
   return {group:g,wheels,tailLights,flames,beams,underNeon};
 }
@@ -1745,14 +1826,94 @@ function build(){
   buildProEnvironment();
   initWindLines();
   initSparks();
-  player=makeCar(cars[0].color,true);
+  player=makeCar(cars[0].color,true,0);
   scene.add(player.group);
+  player.group.visible=false;
+  buildShowroom();
   recycleRoadChunks();
   bind();
   window.addEventListener('resize',resize);
   requestAnimationFrame(animate);
 }
 
+function buildShowroom(){
+  // Dedicated transparent WebGL renderer keeps the selected car visible
+  // inside the showroom card, above the home-screen UI background.
+  const canvas=$('showroomCanvas');
+  const w=Math.max(240,canvas.clientWidth||320),h=Math.max(170,canvas.clientHeight||218);
+  try{
+    showroomRenderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+    showroomRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+    showroomRenderer.setSize(w,h,false);
+    showroomRenderer.setClearColor(0x000000,0);
+    showroomRenderer.outputEncoding=THREE.sRGBEncoding;
+    showroomRenderer.toneMapping=THREE.ACESFilmicToneMapping;
+    showroomRenderer.toneMappingExposure=1.18;
+    showroomScene=new THREE.Scene();
+    showroomCamera=new THREE.PerspectiveCamera(34,w/h,.1,100);
+    showroomCamera.position.set(6.2,3.1,7.5);
+    showroomCamera.lookAt(0,.68,0);
+
+    showroomScene.add(new THREE.HemisphereLight(0xc9f4ff,0x17263a,2.0));
+    const key=new THREE.DirectionalLight(0xffffff,3.0);key.position.set(-4,8,6);showroomScene.add(key);
+    const rim=new THREE.DirectionalLight(0x00dfff,2.2);rim.position.set(5,4,-5);showroomScene.add(rim);
+    const warm=new THREE.DirectionalLight(0xffb52e,1.3);warm.position.set(-5,2,-3);showroomScene.add(warm);
+
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(5.8,64),new THREE.MeshBasicMaterial({color:0x071827,transparent:true,opacity:.54}));
+    floor.rotation.x=-Math.PI/2;floor.position.y=-.23;showroomScene.add(floor);
+    showroomBase=new THREE.Mesh(new THREE.CylinderGeometry(4.25,4.45,.22,64),new THREE.MeshStandardMaterial({color:0x10283a,metalness:.82,roughness:.25}));
+    showroomBase.position.set(0,-.20,0);showroomScene.add(showroomBase);
+    showroomRing=new THREE.Mesh(new THREE.TorusGeometry(4.0,.045,8,96),new THREE.MeshBasicMaterial({color:0x00dfff,transparent:true,opacity:.95}));
+    showroomRing.rotation.x=Math.PI/2;showroomRing.position.y=-.075;showroomScene.add(showroomRing);
+    const ring2=new THREE.Mesh(new THREE.TorusGeometry(3.35,.022,8,96),new THREE.MeshBasicMaterial({color:0xffb52e,transparent:true,opacity:.8}));
+    ring2.rotation.x=Math.PI/2;ring2.position.y=-.06;showroomScene.add(ring2);
+
+    setShowcaseCar();
+    resizeShowroom();
+  }catch(err){
+    console.warn('3D showroom renderer unavailable:',err);
+    canvas.style.display='none';
+    $('carName').style.marginTop='28px';
+  }
+}
+function resizeShowroom(){
+  if(!showroomRenderer||!showroomCamera)return;
+  const canvas=$('showroomCanvas');
+  const w=Math.max(240,canvas.clientWidth||320),h=Math.max(170,canvas.clientHeight||218);
+  showroomRenderer.setSize(w,h,false);
+  showroomCamera.aspect=w/h;
+  showroomCamera.updateProjectionMatrix();
+}
+function setShowcaseCar(){
+  if(!showroomScene)return;
+  if(showcaseCar){
+    showroomScene.remove(showcaseCar.group);
+    showcaseCar.group.traverse(o=>{
+      if(o.geometry)o.geometry.dispose();
+      if(o.material){
+        if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());
+        else o.material.dispose();
+      }
+    });
+  }
+  showcaseCar=makeCar(cars[carIndex].color,true,carIndex);
+  showcaseCar.group.scale.setScalar(1.22);
+  showcaseCar.group.position.set(0,-.02,0);
+  showcaseCar.group.rotation.y=-.62;
+  showcaseCar.beams.forEach(b=>b.visible=false);
+  showcaseCar.underNeon.visible=true;
+  showroomScene.add(showcaseCar.group);
+}
+function updateShowroom(dt){
+  if(state!=='MENU')return;
+  showroomTime+=dt;
+  if(showcaseCar){
+    showcaseCar.group.rotation.y=-.72+Math.sin(showroomTime*.38)*.52;
+    showcaseCar.group.position.y=-.02+Math.sin(showroomTime*1.25)*.035;
+  }
+  if(showroomRing)showroomRing.rotation.z=showroomTime*.22;
+  if(showroomRenderer&&showroomScene&&showroomCamera)showroomRenderer.render(showroomScene,showroomCamera);
+}
 function syncCoinsUI(){
   const val=Math.max(0,Math.round(coins));
   $('homeCoinsBadge').textContent='🪙 '+val;
@@ -1763,7 +1924,16 @@ function setCar(i){
   carIndex=(i+cars.length)%cars.length;
   const st=getEffectiveCarStats(carIndex);
   $('carName').textContent=st.base.name;
-  $('carStats').textContent='TOP SPEED '+st.effectiveMax+' KM/H · HANDLING '+st.effectiveHandling+' · '+st.base.trait;
+  $('carRealName').textContent=st.base.real+' · '+st.base.class;
+  $('carStats').textContent='TOP SPEED '+st.effectiveMax+' KM/H · '+st.base.trait;
+  $('carSpeedValue').textContent=st.effectiveMax+' KM/H';
+  $('carAccelValue').textContent=Math.round(st.effectiveAcc);
+  $('carHandlingValue').textContent=st.effectiveHandling;
+  $('carSpeedBar').style.width=clamp(st.effectiveMax/380*100,15,100)+'%';
+  $('carAccelBar').style.width=clamp(st.effectiveAcc/230*100,15,100)+'%';
+  $('carHandlingBar').style.width=clamp(st.effectiveHandling/2.8*100,15,100)+'%';
+  $('menuPanel').querySelector('h2').textContent='SELECT YOUR CAR · '+String(carIndex+1).padStart(2,'0')+' / 08';
+  if(showcaseCar)setShowcaseCar();
   $('carUpgradeSummary').textContent='⚙️ ENGINE LV.'+st.up.engine+' · 🛞 TYRES LV.'+st.up.tyres+' · 🛡️ '+Math.round(st.up.condition)+'% HEALTH';
   let c='#'+st.base.color.toString(16).padStart(6,'0');
   $('carColor').style.background=c;
@@ -1912,9 +2082,10 @@ function renderLevels(){
   }
   const diff=getDifficultyInfo(selectedLevel);
   const atmLabel=getLevelAtmosphere(selectedLevel)==='DAY'?'☀️ DAY':(getLevelAtmosphere(selectedLevel)==='SUNSET'?'🌅 SUNSET':'🌙 NEON NIGHT');
-  $('difficultyBadge').textContent='LEVEL '+selectedLevel+' · '+diff.tier+' · '+atmLabel;
+  $('difficultyBadge').textContent='LEVEL '+selectedLevel+' · '+raceDifficulty+' · '+atmLabel;
   const replayTag=completed.includes(selectedLevel)?' (WON · REPLAYABLE)':'';
-  $('progressText').textContent='SELECTED: LEVEL '+selectedLevel+replayTag+' · '+completed.length+'/50 WON';
+  const best=Number(bestTimes[selectedLevel]||0);
+  $('progressText').textContent='SELECTED: LEVEL '+selectedLevel+replayTag+' · '+completed.length+'/50 WON'+(best?' · BEST '+timeFmt(best):' · NO RECORD YET');
 }
 
 function updateLevelUI(){
@@ -1930,7 +2101,8 @@ $('laps5').onclick=()=>{totalLaps=5;$('laps5').classList.add('selected');$('laps
 // INCREASED PER-LEVEL DIFFICULTY CURVE (Levels 1 to 50)
 // =========================================================================
 function levelAI(i){
-  const base=308+level*2.65;
+  const difficultyFactor=raceDifficulty==='ROOKIE'?.84:(raceDifficulty==='ELITE'?1.13:1);
+  const base=(308+level*2.65)*difficultyFactor;
   const podiumAceBonus=i>=5?(i-4)*4.6:0;
   return base+i*4.1+podiumAceBonus+Math.random()*3.0;
 }
@@ -1941,13 +2113,15 @@ function resetCars(){
   ai=[];
   applyLevelAtmosphere(level);
   const lightsOn=currentAtmosphere!=='DAY';
-  player=makeCar(cars[carIndex].color,true);
+  player=makeCar(cars[carIndex].color,true,carIndex);
+  player.group.visible=true;
   player.beams.forEach(b=>b.visible=lightsOn);
   player.underNeon.visible=lightsOn;
   scene.add(player.group);
   playerZ=0;progress=0;lateral=0;latVel=0;currentGear=1;
   playerPitch=0;playerRoll=0;playerSpin=0;shakeTime=0;
   nearMissCombo=0;nearMissTimer=0;raceBonusCoins=0;comboBannerTimer=0;
+  driftCharge=0;driftActive=false;
   prevBoostActive=false;exhaustPopTimer=0;
   $('comboBanner').style.display='none';
   player.group.position.set(0,0,0);
@@ -1961,7 +2135,7 @@ function resetCars(){
     {x: -6.3,z:-34.0}, {x: 6.3,z:-34.0}
   ];
   for(let i=0;i<9;i++){
-    let car=makeCar(aiColors[i%aiColors.length],false);
+    let car=makeCar(aiColors[i%aiColors.length],false,(i+1)%cars.length);
     car.underNeon.visible=lightsOn;
     scene.add(car.group);
     let slot=gridSlots[i];
@@ -1996,11 +2170,13 @@ function recycleRoadChunks(){
 
 function startRace(){
   initAudio();
+  if(showcaseCar)showcaseCar.group.visible=false;
   level=selectedLevel;
   resetCars();
   speed=0;nitro=100;lap=1;raceTime=0;finished=false;
   state='COUNTDOWN';countdown=3;lastCountInt=4;
-  held={left:false,right:false,accelerate:false,brake:false,nitro:false};
+  held={left:false,right:false,accelerate:false,brake:false,nitro:false,drift:false};
+  driftCharge=0;$('driftFill').style.width='0%';$('driftBtn').classList.remove('active');
   $('overlay').style.display='none';
   $('settingsOverlay').style.display='none';
   $('garageOverlay').style.display='none';
@@ -2021,10 +2197,21 @@ function startRace(){
   $('pauseOverlay').style.display='none';
 }
 $('startBtn').onclick=startRace;
+function setDifficulty(d){
+  raceDifficulty=d;
+  ['diffRookie','diffPro','diffElite'].forEach(id=>$(id).classList.remove('selected'));
+  $('diff'+(d==='ROOKIE'?'Rookie':d==='PRO'?'Pro':'Elite')).classList.add('selected');
+  $('difficultyBadge').textContent='LEVEL '+selectedLevel+' · '+d+' MODE';
+}
+$('diffRookie').onclick=()=>setDifficulty('ROOKIE');
+$('diffPro').onclick=()=>setDifficulty('PRO');
+$('diffElite').onclick=()=>setDifficulty('ELITE');
+
 $('againBtn').onclick=startRace;
 
 function goHome(){
   state='MENU';
+  if(showcaseCar)showcaseCar.group.visible=true;
   updateWindLines(0,false);
   $('overlay').style.display='flex';
   $('menuPanel').style.display='block';
@@ -2078,6 +2265,12 @@ function finish(){
   finished=true;
   updateWindLines(0,false);
   let r=rank(),win=r===1;
+  const oldBest=Number(bestTimes[level]||0);
+  const newRecord=!oldBest||raceTime<oldBest;
+  if(newRecord){
+    bestTimes[level]=raceTime;
+    localStorage.setItem('nitroBestTimes',JSON.stringify(bestTimes));
+  }
   state='FINISHED';
   let winCoins=0;
   if(win){
@@ -2107,7 +2300,7 @@ function finish(){
     $('resultCoinsEarned').style.color='#9deaff';
   }
   $('resultText').textContent=win?'YOU WIN! USE COINS TO REPAIR & UPGRADE':'TOUGH PACK! UPGRADE ENGINE OR USE SLIPSTREAM TO WIN';
-  $('resultTime').textContent='LEVEL '+level+' · TIME '+timeFmt(raceTime)+' · CAR HEALTH '+Math.round(getCarState(carIndex).condition)+'%';
+  $('resultTime').textContent='LEVEL '+level+' · TIME '+timeFmt(raceTime)+' · BEST '+timeFmt(Number(bestTimes[level]||raceTime))+(newRecord?' · NEW RECORD!':'')+' · CAR HEALTH '+Math.round(getCarState(carIndex).condition)+'%';
   const canAdvance=(win||level<maxUnlocked)&&level<50;
   $('nextBtn').style.display='block';
   if(canAdvance){
@@ -2175,6 +2368,7 @@ function bind(){
   bindBtn('accelerateBtn','accelerate');
   bindBtn('brakeBtn','brake');
   bindBtn('nitroBtn','nitro');
+  bindBtn('driftBtn','drift');
 
   window.addEventListener('keydown',e=>{
     keys[e.code]=true;
@@ -2401,6 +2595,7 @@ function updatePlayer(dt){
   let brake=held.brake||keys.ArrowDown||keys.KeyS;
   let steer=(right?1:0)-(left?1:0);
   let boost=(held.nitro||keys.Space||keys.ShiftLeft)&&nitro>0;
+  driftActive=(held.drift||keys.KeyX)&&Math.abs(steer)>0&&speed>85;
 
   if(prevBoostActive&&!boost&&speed>140){
     exhaustPopTimer=.18;
@@ -2432,9 +2627,24 @@ function updatePlayer(dt){
   if(brake)speed=Math.max(0,speed-245*dt);
 
   const tyreGripFactor=1+(up.tyres-1)*0.07;
-  let steerTarget=steer*(16.2+speed*.032)*(st.effectiveHandling/1.85)*tyreGripFactor;
-  latVel=lerp(latVel,steerTarget,Math.min(1,dt*(12+(up.tyres-1)*1.4)));
-  if(!steer)latVel=lerp(latVel,0,Math.min(1,dt*(4.5+(up.tyres-1)*.5)));
+  // Handbrake-style drift: more slip angle and a small speed trade-off for corner control.
+  let steerTarget=steer*(16.2+speed*.032)*(st.effectiveHandling/1.85)*tyreGripFactor*(driftActive?1.22:1);
+  latVel=lerp(latVel,steerTarget,Math.min(1,dt*(driftActive?7.2:12+(up.tyres-1)*1.4)));
+  if(!steer)latVel=lerp(latVel,0,Math.min(1,dt*(driftActive?2.6:4.5+(up.tyres-1)*.5)));
+  if(driftActive){
+    speed=Math.max(0,speed-7.5*dt);
+    driftCharge=Math.min(100,driftCharge+Math.min(18,speed*.055)*dt);
+  }else{
+    driftCharge=Math.max(0,driftCharge-10*dt);
+  }
+  $('driftFill').style.width=driftCharge+'%';
+  $('driftBtn').classList.toggle('active',driftActive);
+  if(driftCharge>=100){
+    driftCharge=0;
+    nitro=Math.min(100,nitro+18);
+    playTone(720,.12,'triangle',.13);
+    msg('DRIFT CHARGE FULL · +18% NITRO!');
+  }
   const maxLat=ROAD_WIDTH*.455;
   lateral=clamp(lateral+latVel*dt,-maxLat,maxLat);
   if(Math.abs(lateral)>ROAD_WIDTH*.425){
@@ -2445,7 +2655,7 @@ function updatePlayer(dt){
 
   const targetPitch=brake?.045:(boost?-.038:0);
   playerPitch=lerp(playerPitch,targetPitch,Math.min(1,dt*8));
-  playerRoll=lerp(playerRoll,0,Math.min(1,dt*7));
+  playerRoll=lerp(playerRoll,driftActive?-steer*.16:0,Math.min(1,dt*7));
   playerSpin=lerp(playerSpin,0,Math.min(1,dt*8));
 
   let metersPerSec=speed*0.42;
@@ -2680,7 +2890,8 @@ function animate(now){
     }
   }
   updateSparks(dt);
-  if(player)cameraUpdate(dt);
+  if(state==='MENU')updateShowroom(dt);
+  else if(player)cameraUpdate(dt);
   audioUpdate();
   renderer.render(scene,camera);
 }
@@ -2689,10 +2900,12 @@ function resize(){
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
+  resizeShowroom();
 }
 
 build();
 setCar(0);
+setDifficulty('PRO');
 updateLevelUI();
 })();
 </script>
